@@ -41,7 +41,7 @@ export default function GroupCreationForm({ onSuccess }: GroupCreationFormProps)
   const { toast } = useToast();
 
   const form = useForm<GroupCreationData>({
-    resolver: zodResolver(groupCreationSchema),
+    resolver: zodResolver(groupCreationSchema.omit({ interests: true, lookingFor: true })),
     defaultValues: {
       name: "",
       description: "",
@@ -111,6 +111,27 @@ export default function GroupCreationForm({ onSuccess }: GroupCreationFormProps)
 
   const onSubmit = (data: GroupCreationData) => {
     console.log("Form submission data:", data);
+    console.log("Selected interests:", selectedInterests);
+    console.log("Selected looking for:", selectedLookingFor);
+    
+    if (selectedInterests.length === 0) {
+      toast({
+        title: "Please select interests",
+        description: "Choose at least one interest or add a custom one.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    if (selectedLookingFor.length === 0) {
+      toast({
+        title: "Please select who you're looking for",
+        description: "Choose at least one preference or add a custom one.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     setIsSubmitting(true);
     createGroupMutation.mutate(data, {
       onSettled: () => {

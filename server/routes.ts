@@ -103,16 +103,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .sort((a, b) => b.compatibility - a.compatibility)
         .slice(0, 3); // Top 3 matches
       
-      // Create matches for compatible groups
+      // Create matches for compatible groups with auto-confirmation for demo
       for (const { group: compatibleGroup, compatibility } of compatibleGroups) {
-        await storage.createMatch({
+        const match = await storage.createMatch({
           group1Id: group.id,
           group2Id: compatibleGroup.id,
           compatibilityScore: compatibility,
-          status: "pending",
-          group1Confirmed: false,
-          group2Confirmed: false
+          status: "confirmed", // Auto-confirm for demo
+          group1Confirmed: true, // Auto-confirm for demo
+          group2Confirmed: true // Auto-confirm for demo
         });
+        
+        // Immediately create chat room since both are confirmed
+        await storage.createChatRoom(match.id);
       }
       
       res.status(201).json({ 
