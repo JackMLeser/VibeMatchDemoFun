@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Edit, Trash2, Camera, X } from "lucide-react";
 
 const groupCreationSchema = z.object({
   name: z.string().min(2, "Group name must be at least 2 characters"),
@@ -233,17 +234,17 @@ export default function GroupCreationForm({ onSuccess }: GroupCreationFormProps)
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="bg-white text-gray-700 px-3 py-1 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
+                      className="bg-white text-gray-700 px-3 py-1 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors flex items-center"
                     >
-                      <i className="fas fa-edit mr-1"></i>
+                      <Edit className="w-4 h-4 mr-1" />
                       Change
                     </button>
                     <button
                       type="button"
                       onClick={removeImage}
-                      className="bg-red-500 text-white px-3 py-1 rounded-md text-sm font-medium hover:bg-red-600 transition-colors"
+                      className="bg-red-500 text-white px-3 py-1 rounded-md text-sm font-medium hover:bg-red-600 transition-colors flex items-center"
                     >
-                      <i className="fas fa-trash mr-1"></i>
+                      <Trash2 className="w-4 h-4 mr-1" />
                       Remove
                     </button>
                   </div>
@@ -258,7 +259,7 @@ export default function GroupCreationForm({ onSuccess }: GroupCreationFormProps)
               >
                 <div className="space-y-3">
                   <div className="mx-auto w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                    <i className="fas fa-camera text-xl text-primary"></i>
+                    <Camera className="w-6 h-6 text-primary" />
                   </div>
                   <div>
                     <p className="text-base font-medium text-gray-900">Add photos of your group</p>
