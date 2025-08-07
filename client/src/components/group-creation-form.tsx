@@ -73,19 +73,24 @@ export default function GroupCreationForm({ onSuccess }: GroupCreationFormProps)
       form.reset();
       onSuccess?.();
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error("Group creation error:", error);
       toast({
         title: "Failed to Create Group",
-        description: "Please try again.",
+        description: error?.message || "Please check the form and try again.",
         variant: "destructive"
       });
     }
   });
 
   const onSubmit = (data: GroupCreationData) => {
+    console.log("Form submission data:", data);
     setIsSubmitting(true);
-    createGroupMutation.mutate(data);
-    setIsSubmitting(false);
+    createGroupMutation.mutate(data, {
+      onSettled: () => {
+        setIsSubmitting(false);
+      }
+    });
   };
 
   const vibeOptions = [
