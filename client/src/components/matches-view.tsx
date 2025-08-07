@@ -22,7 +22,7 @@ export default function MatchesView() {
         groupId: currentGroupId
       });
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       const isFullyConfirmed = data.chatRoom; // Chat room created means both confirmed
       toast({
         title: isFullyConfirmed ? "Match Confirmed!" : "Confirmation Sent!",

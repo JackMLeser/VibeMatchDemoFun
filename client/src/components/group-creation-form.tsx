@@ -46,9 +46,12 @@ export default function GroupCreationForm({ onSuccess }: GroupCreationFormProps)
   const createGroupMutation = useMutation({
     mutationFn: async (data: GroupCreationData) => {
       return await apiRequest("POST", "/api/groups", {
-        ...data,
-        interests: data.interests.split(",").map(i => i.trim()),
-        lookingFor: data.lookingFor.split(",").map(i => i.trim()),
+        name: data.name,
+        description: data.description,
+        memberCount: data.memberCount,
+        vibe: data.vibe,
+        interests: data.interests.split(",").map(i => i.trim()).filter(i => i.length > 0),
+        lookingFor: data.lookingFor.split(",").map(i => i.trim()).filter(i => i.length > 0),
         imageUrl: `https://images.unsplash.com/photo-${Date.now() % 10000000000000}?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400`,
         isOnline: true,
         location: "City Center",

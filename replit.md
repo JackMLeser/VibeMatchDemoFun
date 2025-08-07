@@ -2,6 +2,13 @@
 
 GroupSync is a social matching application that connects groups of people with similar interests and vibes. The platform enables groups to discover each other, match based on compatibility algorithms, and communicate through real-time chat features. Built as a full-stack web application, it provides a modern social networking experience focused on group-to-group connections rather than individual matching.
 
+## Recent Changes (August 7, 2025)
+- Fixed group creation form data validation - ensured interests and lookingFor are sent as arrays
+- Implemented complete dual confirmation workflow for matches
+- Added automatic venue suggestions when both groups confirm matches
+- Enhanced UI with match statistics and confirmation progress indicators
+- Integrated real-time chat with venue suggestion cards
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
