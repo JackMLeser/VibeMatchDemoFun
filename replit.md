@@ -8,6 +8,7 @@ GroupSync is a social matching application that connects groups of people with s
 - Added automatic venue suggestions when both groups confirm matches
 - Enhanced UI with match statistics and confirmation progress indicators
 - Integrated real-time chat with venue suggestion cards
+- Added photo upload feature to group creation with drag-and-drop support, image validation, and preview functionality
 
 # User Preferences
 
