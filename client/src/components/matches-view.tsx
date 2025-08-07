@@ -8,26 +8,26 @@ export default function MatchesView() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  // Using a sample group ID - in a real app this would come from auth context
   const currentGroupId = "cf4d8cb8-eb6b-4e0a-b699-e4ac312f7601";
 
   const { data: matches = [], isLoading } = useQuery({
     queryKey: ["/api/matches", currentGroupId],
-    queryFn: () => fetch(`/api/matches/${currentGroupId}`).then(res => res.json()),
+    queryFn: () =>
+      fetch(`/api/matches/${currentGroupId}`).then((res) => res.json()),
   });
 
   const confirmMatchMutation = useMutation({
     mutationFn: async ({ matchId }: { matchId: string }) => {
       return await apiRequest("PATCH", `/api/matches/${matchId}/confirm`, {
-        groupId: currentGroupId
+        groupId: currentGroupId,
       });
     },
     onSuccess: (data: any) => {
-      const isFullyConfirmed = data.chatRoom; // Chat room created means both confirmed
+      const isFullyConfirmed = data.chatRoom;
       toast({
         title: isFullyConfirmed ? "Match Confirmed!" : "Confirmation Sent!",
-        description: isFullyConfirmed 
-          ? "Both groups confirmed! Chat is now available." 
+        description: isFullyConfirmed
+          ? "Both groups confirmed! Chat is now available."
           : "Waiting for the other group to confirm.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/matches"] });
@@ -37,9 +37,9 @@ export default function MatchesView() {
       toast({
         title: "Failed to Confirm Match",
         description: "Please try again.",
-        variant: "destructive"
+        variant: "destructive",
       });
-    }
+    },
   });
 
   const filteredMatches = matches.filter((match: any) => {
@@ -62,15 +62,16 @@ export default function MatchesView() {
 
   return (
     <div>
-      {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Your Matches</h1>
-          <p className="text-gray-600">Groups that share your vibe and interests</p>
+          <p className="text-gray-600">
+            Groups that share your vibe and interests
+          </p>
         </div>
         <div>
-          <select 
-            value={filter} 
+          <select
+            value={filter}
             onChange={(e) => setFilter(e.target.value)}
             className="bg-white border border-gray-300 rounded-lg px-4 py-2 text-sm"
           >
@@ -82,7 +83,6 @@ export default function MatchesView() {
         </div>
       </div>
 
-      {/* Match Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
         <div className="bg-blue-50 rounded-lg p-4">
           <div className="flex items-center">
@@ -119,27 +119,35 @@ export default function MatchesView() {
         </div>
       </div>
 
-      {/* Empty State */}
       {filteredMatches.length === 0 ? (
         <div className="text-center py-12">
           <i className="fas fa-heart text-6xl text-gray-300 mb-4"></i>
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">No matches yet</h3>
-          <p className="text-gray-600 mb-6">We're working on finding the perfect groups for you!</p>
+          <h3 className="text-xl font-semibold text-gray-900 mb-2">
+            No matches yet
+          </h3>
+          <p className="text-gray-600 mb-6">
+            We're working on finding the perfect groups for you!
+          </p>
           <button className="bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors">
             <i className="fas fa-search mr-2"></i>
             Discover Groups
           </button>
         </div>
       ) : (
-        /* Match Cards */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredMatches.map((match: any) => (
-            <div key={match.id} className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
+            <div
+              key={match.id}
+              className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow"
+            >
               <div className="relative">
-                <img 
-                  src={match.otherGroup?.imageUrl || "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400"} 
-                  alt={match.otherGroup?.name} 
-                  className="w-full h-48 object-cover" 
+                <img
+                  src={
+                    match.otherGroup?.imageUrl ||
+                    "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400"
+                  }
+                  alt={match.otherGroup?.name}
+                  className="w-full h-48 object-cover"
                 />
                 <div className="absolute top-4 right-4 bg-white px-3 py-1 rounded-full text-sm font-medium text-green-600">
                   {match.compatibilityScore}% Match
@@ -152,9 +160,12 @@ export default function MatchesView() {
                 )}
               </div>
               <div className="p-4">
-                <h3 className="font-semibold text-gray-900 mb-2">{match.otherGroup?.name}</h3>
-                <p className="text-gray-600 text-sm mb-3 line-clamp-2">{match.otherGroup?.description}</p>
-                
+                <h3 className="font-semibold text-gray-900 mb-2">
+                  {match.otherGroup?.name}
+                </h3>
+                <p className="text-gray-600 text-sm mb-3 line-clamp-2">
+                  {match.otherGroup?.description}
+                </p>
                 <div className="flex items-center text-gray-600 text-sm mb-2">
                   <i className="fas fa-users mr-2"></i>
                   {match.otherGroup?.memberCount} members
@@ -167,30 +178,49 @@ export default function MatchesView() {
                   <i className="fas fa-map-marker-alt mr-2"></i>
                   {match.otherGroup?.location}
                 </div>
-                
                 <div className="flex flex-wrap gap-1 mb-3">
-                  {match.otherGroup?.interests?.slice(0, 3).map((interest: string, idx: number) => (
-                    <span key={idx} className="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs">
-                      {interest}
-                    </span>
-                  ))}
+                  {match.otherGroup?.interests
+                    ?.slice(0, 3)
+                    .map((interest: string, idx: number) => (
+                      <span
+                        key={idx}
+                        className="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs"
+                      >
+                        {interest}
+                      </span>
+                    ))}
                 </div>
-                
-                {/* Confirmation Status */}
+
                 {match.status === "pending" && (
                   <div className="mb-3">
                     <div className="flex items-center justify-between text-sm mb-2">
-                      <span className="text-gray-600">Confirmation Status:</span>
+                      <span className="text-gray-600">
+                        Confirmation Status:
+                      </span>
                     </div>
                     <div className="flex space-x-2">
-                      <div className={`flex-1 h-2 rounded-full ${
-                        (match.group1Id === currentGroupId ? match.group1Confirmed : match.group2Confirmed)
-                          ? 'bg-green-500' : 'bg-gray-200'
-                      }`}></div>
-                      <div className={`flex-1 h-2 rounded-full ${
-                        (match.group1Id === currentGroupId ? match.group2Confirmed : match.group1Confirmed)
-                          ? 'bg-green-500' : 'bg-gray-200'
-                      }`}></div>
+                      <div
+                        className={`flex-1 h-2 rounded-full ${
+                          (
+                            match.group1Id === currentGroupId
+                              ? match.group1Confirmed
+                              : match.group2Confirmed
+                          )
+                            ? "bg-green-500"
+                            : "bg-gray-200"
+                        }`}
+                      ></div>
+                      <div
+                        className={`flex-1 h-2 rounded-full ${
+                          (
+                            match.group1Id === currentGroupId
+                              ? match.group2Confirmed
+                              : match.group1Confirmed
+                          )
+                            ? "bg-green-500"
+                            : "bg-gray-200"
+                        }`}
+                      ></div>
                     </div>
                     <div className="flex justify-between text-xs text-gray-500 mt-1">
                       <span>You</span>
@@ -198,35 +228,43 @@ export default function MatchesView() {
                     </div>
                   </div>
                 )}
-                
+
                 <div className="flex space-x-2">
                   {match.status === "pending" ? (
-                    <>
-                      {!(match.group1Id === currentGroupId ? match.group1Confirmed : match.group2Confirmed) ? (
-                        <button 
-                          onClick={() => confirmMatchMutation.mutate({ matchId: match.id })}
-                          disabled={confirmMatchMutation.isPending}
-                          className="flex-1 bg-primary text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
-                        >
-                          {confirmMatchMutation.isPending ? (
-                            <i className="fas fa-spinner fa-spin mr-1"></i>
-                          ) : (
-                            <i className="fas fa-heart mr-1"></i>
-                          )}
-                          Confirm Match
-                        </button>
-                      ) : (
-                        <button className="flex-1 bg-gray-100 text-gray-600 py-2 px-4 rounded-lg text-sm font-medium" disabled>
-                          <i className="fas fa-clock mr-1"></i>
-                          Waiting for Them
-                        </button>
-                      )}
-                    </>
+                    !(match.group1Id === currentGroupId
+                      ? match.group1Confirmed
+                      : match.group2Confirmed) ? (
+                      <button
+                        onClick={() =>
+                          confirmMatchMutation.mutate({ matchId: match.id })
+                        }
+                        disabled={confirmMatchMutation.isPending}
+                        className="flex-1 bg-primary text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+                      >
+                        {confirmMatchMutation.isPending ? (
+                          <i className="fas fa-spinner fa-spin mr-1"></i>
+                        ) : (
+                          <i className="fas fa-heart mr-1"></i>
+                        )}
+                        Confirm Match
+                      </button>
+                    ) : (
+                      <button
+                        className="flex-1 bg-gray-100 text-gray-600 py-2 px-4 rounded-lg text-sm font-medium"
+                        disabled
+                      >
+                        <i className="fas fa-clock mr-1"></i>
+                        Waiting for Them
+                      </button>
+                    )
                   ) : (
-                    <button 
+                    <button
                       onClick={() => {
-                        // Switch to chats view and select this chat
-                        window.dispatchEvent(new CustomEvent('switchToChat', { detail: match.id }));
+                        window.dispatchEvent(
+                          new CustomEvent("switchToChat", {
+                            detail: match.chatRoomId,
+                          }),
+                        );
                       }}
                       className="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
                     >
