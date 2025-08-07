@@ -1,8 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-export default function ChatsView() {
-  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
+interface ChatsViewProps {
+  selectedChatId?: string | null;
+}
+
+export default function ChatsView({ selectedChatId: initialSelectedChatId }: ChatsViewProps = {}) {
+  const [selectedChatId, setSelectedChatId] = useState<string | null>(initialSelectedChatId || null);
+  
+  // Update selected chat when prop changes
+  useEffect(() => {
+    if (initialSelectedChatId) {
+      setSelectedChatId(initialSelectedChatId);
+    }
+  }, [initialSelectedChatId]);
 
   // Using a sample group ID - in a real app this would come from auth context
   const currentGroupId = "cf4d8cb8-eb6b-4e0a-b699-e4ac312f7601";

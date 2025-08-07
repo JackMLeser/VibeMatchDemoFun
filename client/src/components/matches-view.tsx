@@ -223,7 +223,13 @@ export default function MatchesView() {
                       )}
                     </>
                   ) : (
-                    <button className="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors">
+                    <button 
+                      onClick={() => {
+                        // Switch to chats view and select this chat
+                        window.dispatchEvent(new CustomEvent('switchToChat', { detail: match.id }));
+                      }}
+                      className="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+                    >
                       <i className="fas fa-comments mr-1"></i>
                       Open Chat
                     </button>

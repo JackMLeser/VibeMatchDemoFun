@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Navigation from "@/components/navigation";
 import DiscoverView from "@/components/discover-view";
 import MatchesView from "@/components/matches-view";
@@ -9,6 +9,18 @@ export type ViewType = "discover" | "matches" | "chats" | "profile";
 
 export default function Home() {
   const [currentView, setCurrentView] = useState<ViewType>("discover");
+  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
+
+  // Listen for chat switching events
+  useEffect(() => {
+    const handleSwitchToChat = (event: CustomEvent) => {
+      setCurrentView("chats");
+      setSelectedChatId(event.detail);
+    };
+
+    window.addEventListener('switchToChat', handleSwitchToChat as EventListener);
+    return () => window.removeEventListener('switchToChat', handleSwitchToChat as EventListener);
+  }, []);
 
   return (
     <div className="min-h-screen">
@@ -17,7 +29,7 @@ export default function Home() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {currentView === "discover" && <DiscoverView />}
         {currentView === "matches" && <MatchesView />}
-        {currentView === "chats" && <ChatsView />}
+        {currentView === "chats" && <ChatsView selectedChatId={selectedChatId} />}
         {currentView === "profile" && <ProfileView />}
       </main>
 

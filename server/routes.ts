@@ -204,28 +204,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const group2 = await storage.getGroup(match.group2Id);
         
         if (group1 && group2) {
-          // Find venues that match both groups' vibes
+          // Find venues that match both groups' vibes and interests
           const venues = await storage.getVenuesByVibes([group1.vibe, group2.vibe]);
           
           if (venues.length > 0) {
-            const topVenue = venues[0];
+            // Get top 3 venue suggestions
+            const topVenues = venues.slice(0, 3);
             
-            // Create venue suggestion message
+            for (const venue of topVenues) {
+              // Create venue suggestion message
+              await storage.createMessage({
+                chatRoomId: chatRoom.id,
+                groupId: "system",
+                senderName: "GroupSync",
+                senderAvatar: null,
+                content: `🎉 Perfect match! Here's a venue suggestion based on your shared interests: ${group1.interests.concat(group2.interests).filter((item, index, arr) => arr.indexOf(item) === index).slice(0, 3).join(", ")}.`,
+                type: "venue_suggestion",
+                metadata: {
+                  venueId: venue.id,
+                  venueName: venue.name,
+                  venueImage: venue.imageUrl,
+                  venueRating: venue.rating,
+                  venueDistance: venue.distance,
+                  venueType: venue.categories[0],
+                  venueAddress: venue.location,
+                  venuePrice: venue.priceLevel
+                }
+              });
+            }
+            
+            // Also create a welcome message
             await storage.createMessage({
               chatRoomId: chatRoom.id,
               groupId: "system",
               senderName: "GroupSync",
               senderAvatar: null,
-              content: `Perfect match! Here's a venue suggestion that matches your shared vibe.`,
-              type: "venue_suggestion",
-              metadata: {
-                venueId: topVenue.id,
-                venueName: topVenue.name,
-                venueImage: topVenue.imageUrl,
-                venueRating: topVenue.rating,
-                venueDistance: topVenue.distance,
-                venueType: topVenue.categories[0]
-              }
+              content: `Welcome to your group chat! Both ${group1.name} and ${group2.name} have confirmed the match. Your compatibility score is ${match.compatibilityScore}%! 🎉`,
+              type: "system",
+              metadata: {}
             });
           }
         }

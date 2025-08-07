@@ -137,51 +137,59 @@ export class MemStorage implements IStorage {
 
     sampleGroups.forEach(group => this.groups.set(group.id, group));
 
-    // Seed sample venues
+    // Seed sample venues with real NYC data
     const sampleVenues: Venue[] = [
       {
         id: randomUUID(),
-        name: "Kitchen Workshop Studio",
-        description: "Perfect for group cooking classes and culinary adventures",
-        imageUrl: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
-        rating: 48,
-        distance: 2,
-        vibes: ["Social", "Creative", "Chill"],
-        categories: ["Cooking Classes", "Workshops", "Food"],
-        address: "123 Culinary Street"
-      },
-      {
-        id: randomUUID(),
-        name: "Mountain Trail Coffee",
-        description: "Cozy coffee shop with outdoor seating and hiking trail access",
-        imageUrl: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
-        rating: 47,
-        distance: 1,
-        vibes: ["Chill", "Outdoors"],
-        categories: ["Coffee", "Outdoor Seating", "Casual"],
-        address: "456 Trail Head Road"
-      },
-      {
-        id: randomUUID(),
-        name: "The Game Room",
-        description: "Board game cafe with hundreds of games and great snacks",
-        imageUrl: "https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
-        rating: 46,
-        distance: 3,
-        vibes: ["Social", "Fun"],
-        categories: ["Board Games", "Cafe", "Entertainment"],
-        address: "789 Game Avenue"
-      },
-      {
-        id: randomUUID(),
-        name: "Urban Art Studio",
-        description: "Creative space for group art sessions and workshops",
-        imageUrl: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+        name: "Le Bain",
+        location: "Meatpacking District",
+        categories: ["Rooftop Bar", "Club", "Cocktails"],
         rating: 45,
-        distance: 2,
-        vibes: ["Creative", "Energetic"],
-        categories: ["Art", "Workshops", "Creative Space"],
-        address: "321 Artist Lane"
+        priceLevel: "$$$",
+        imageUrl: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
+        description: "Penthouse club with hot tub, rooftop terrace and Hudson River views",
+        vibe: "Social",
+        distance: 0.8,
+        createdAt: new Date(),
+      },
+      {
+        id: randomUUID(),
+        name: "Bar Snack",
+        location: "East Village",
+        categories: ["Bar", "Hot Dogs", "Cocktails"],
+        rating: 48,
+        priceLevel: "$$",
+        imageUrl: "https://images.unsplash.com/photo-1566417713940-fe7c737a3579?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
+        description: "Trendy new spot with creative frozen cocktails and gourmet hot dogs",
+        vibe: "Chill",
+        distance: 0.4,
+        createdAt: new Date(),
+      },
+      {
+        id: randomUUID(),
+        name: "Superbueno",
+        location: "Lower East Side",
+        categories: ["Bar", "Mexican", "Award-winning"],
+        rating: 49,
+        priceLevel: "$$$",
+        imageUrl: "https://images.unsplash.com/photo-1551024601-bec78aea704b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
+        description: "World's 50 Best Bar #2 in North America - Mexican-American cocktails",
+        vibe: "Energetic",
+        distance: 0.6,
+        createdAt: new Date(),
+      },
+      {
+        id: randomUUID(),
+        name: "House of Yes",
+        location: "Williamsburg, Brooklyn",
+        categories: ["Performance", "Dance", "Themed Parties"],
+        rating: 47,
+        priceLevel: "$$",
+        imageUrl: "https://images.unsplash.com/photo-1518834107812-67b0b7c58434?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
+        description: "Eclectic performances and themed dance parties in unique setting",
+        vibe: "Creative",
+        distance: 1.9,
+        createdAt: new Date(),
       }
     ];
 
