@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Edit, Trash2, Camera, X } from "lucide-react";
+import { Edit, Trash2, Camera, X, Plus, Loader2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 const groupCreationSchema = z.object({
   name: z.string().min(2, "Group name must be at least 2 characters"),
@@ -31,6 +32,10 @@ export default function GroupCreationForm({ onSuccess }: GroupCreationFormProps)
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [selectedLookingFor, setSelectedLookingFor] = useState<string[]>([]);
+  const [customInterest, setCustomInterest] = useState("");
+  const [customLookingFor, setCustomLookingFor] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -65,8 +70,8 @@ export default function GroupCreationForm({ onSuccess }: GroupCreationFormProps)
         description: data.description,
         memberCount: data.memberCount,
         vibe: data.vibe,
-        interests: data.interests.split(",").map(i => i.trim()).filter(i => i.length > 0),
-        lookingFor: data.lookingFor.split(",").map(i => i.trim()).filter(i => i.length > 0),
+        interests: selectedInterests,
+        lookingFor: selectedLookingFor,
         imageUrl: imageUrl,
         isOnline: true,
         location: "City Center",
@@ -88,6 +93,10 @@ export default function GroupCreationForm({ onSuccess }: GroupCreationFormProps)
       form.reset();
       setSelectedImage(null);
       setImagePreview(null);
+      setSelectedInterests([]);
+      setSelectedLookingFor([]);
+      setCustomInterest("");
+      setCustomLookingFor("");
       onSuccess?.();
     },
     onError: (error: any) => {
@@ -170,12 +179,66 @@ export default function GroupCreationForm({ onSuccess }: GroupCreationFormProps)
   };
 
   const vibeOptions = [
-    { value: "Chill", icon: "fas fa-coffee", color: "text-yellow-600" },
-    { value: "Energetic", icon: "fas fa-bolt", color: "text-orange-600" },
-    { value: "Creative", icon: "fas fa-palette", color: "text-purple-600" },
-    { value: "Social", icon: "fas fa-users", color: "text-blue-600" },
-    { value: "Adventure", icon: "fas fa-mountain", color: "text-green-600" },
+    { value: "Chill", color: "text-yellow-600" },
+    { value: "Energetic", color: "text-orange-600" },
+    { value: "Creative", color: "text-purple-600" },
+    { value: "Social", color: "text-blue-600" },
+    { value: "Adventure", color: "text-green-600" },
   ];
+
+  const predefinedInterests = [
+    "Bars", "Nightlife", "Dancing", "Rooftop Venues", "Cocktails", "Music", 
+    "Food & Dining", "Tacos", "Pizza", "Brunch", "Fine Dining", 
+    "Outdoor Activities", "Sports", "Beach", "Hiking", "Photography",
+    "Art & Culture", "Museums", "Theatre", "Live Music", "Festivals",
+    "Fitness", "Yoga", "Running", "Gym", "Swimming",
+    "Gaming", "Movies", "Comedy Shows", "Karaoke", "Pool/Billiards"
+  ];
+
+  const predefinedLookingFor = [
+    "Fun Groups", "Party People", "Adventure Seekers", "Food Lovers",
+    "Music Enthusiasts", "Creative Types", "Active People", "Chill Vibes",
+    "Similar Age Group", "Local Residents", "Professionals", "Students",
+    "Art Lovers", "Outdoor Enthusiasts", "Social Butterflies"
+  ];
+
+  const addCustomInterest = () => {
+    if (customInterest.trim() && !selectedInterests.includes(customInterest.trim())) {
+      setSelectedInterests([...selectedInterests, customInterest.trim()]);
+      setCustomInterest("");
+    }
+  };
+
+  const addCustomLookingFor = () => {
+    if (customLookingFor.trim() && !selectedLookingFor.includes(customLookingFor.trim())) {
+      setSelectedLookingFor([...selectedLookingFor, customLookingFor.trim()]);
+      setCustomLookingFor("");
+    }
+  };
+
+  const removeInterest = (interest: string) => {
+    setSelectedInterests(selectedInterests.filter(i => i !== interest));
+  };
+
+  const removeLookingFor = (item: string) => {
+    setSelectedLookingFor(selectedLookingFor.filter(i => i !== item));
+  };
+
+  const toggleInterest = (interest: string) => {
+    if (selectedInterests.includes(interest)) {
+      removeInterest(interest);
+    } else {
+      setSelectedInterests([...selectedInterests, interest]);
+    }
+  };
+
+  const toggleLookingFor = (item: string) => {
+    if (selectedLookingFor.includes(item)) {
+      removeLookingFor(item);
+    } else {
+      setSelectedLookingFor([...selectedLookingFor, item]);
+    }
+  };
 
   return (
     <div className="max-w-2xl mx-auto bg-white rounded-xl shadow-sm p-6">
@@ -322,7 +385,7 @@ export default function GroupCreationForm({ onSuccess }: GroupCreationFormProps)
                       {vibeOptions.map((option) => (
                         <SelectItem key={option.value} value={option.value}>
                           <div className="flex items-center space-x-2">
-                            <i className={`${option.icon} ${option.color}`}></i>
+                            <span className={`${option.color}`}>●</span>
                             <span>{option.value}</span>
                           </div>
                         </SelectItem>
@@ -335,39 +398,121 @@ export default function GroupCreationForm({ onSuccess }: GroupCreationFormProps)
             />
           </div>
 
-          <FormField
-            control={form.control}
-            name="lookingFor"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Who You're Looking For</FormLabel>
-                <FormControl>
-                  <Input 
-                    placeholder="e.g., girls into rooftop drinks, coffee enthusiasts, adventure seekers"
-                    {...field} 
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+          {/* Interests Selection */}
+          <div className="space-y-4">
+            <FormLabel className="text-base font-medium">What are you interested in?</FormLabel>
+            
+            {/* Selected interests display */}
+            {selectedInterests.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {selectedInterests.map((interest) => (
+                  <Badge 
+                    key={interest} 
+                    variant="secondary" 
+                    className="px-3 py-1 cursor-pointer hover:bg-red-100 hover:text-red-700 transition-colors"
+                    onClick={() => removeInterest(interest)}
+                  >
+                    {interest}
+                    <X className="w-3 h-3 ml-1" />
+                  </Badge>
+                ))}
+              </div>
             )}
-          />
+            
+            {/* Predefined interests grid */}
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-48 overflow-y-auto border rounded-lg p-4 bg-gray-50">
+              {predefinedInterests.map((interest) => (
+                <button
+                  key={interest}
+                  type="button"
+                  onClick={() => toggleInterest(interest)}
+                  className={`text-sm px-3 py-2 rounded-md border transition-colors ${
+                    selectedInterests.includes(interest)
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-white text-gray-700 border-gray-300 hover:border-primary hover:bg-primary/5'
+                  }`}
+                >
+                  {interest}
+                </button>
+              ))}
+            </div>
+            
+            {/* Custom interest input */}
+            <div className="flex gap-2">
+              <Input
+                placeholder="Add your own interest..."
+                value={customInterest}
+                onChange={(e) => setCustomInterest(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addCustomInterest())}
+              />
+              <Button 
+                type="button" 
+                onClick={addCustomInterest}
+                size="sm"
+                disabled={!customInterest.trim()}
+              >
+                <Plus className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
 
-          <FormField
-            control={form.control}
-            name="interests"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Interests (comma-separated)</FormLabel>
-                <FormControl>
-                  <Input 
-                    placeholder="e.g., rooftop bars, drinks, nightlife, SoHo"
-                    {...field} 
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+          {/* Looking For Selection */}
+          <div className="space-y-4">
+            <FormLabel className="text-base font-medium">Who are you looking to meet?</FormLabel>
+            
+            {/* Selected looking for display */}
+            {selectedLookingFor.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {selectedLookingFor.map((item) => (
+                  <Badge 
+                    key={item} 
+                    variant="secondary" 
+                    className="px-3 py-1 cursor-pointer hover:bg-red-100 hover:text-red-700 transition-colors"
+                    onClick={() => removeLookingFor(item)}
+                  >
+                    {item}
+                    <X className="w-3 h-3 ml-1" />
+                  </Badge>
+                ))}
+              </div>
             )}
-          />
+            
+            {/* Predefined looking for grid */}
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-48 overflow-y-auto border rounded-lg p-4 bg-gray-50">
+              {predefinedLookingFor.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => toggleLookingFor(item)}
+                  className={`text-sm px-3 py-2 rounded-md border transition-colors ${
+                    selectedLookingFor.includes(item)
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-white text-gray-700 border-gray-300 hover:border-primary hover:bg-primary/5'
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+            
+            {/* Custom looking for input */}
+            <div className="flex gap-2">
+              <Input
+                placeholder="Add your own preference..."
+                value={customLookingFor}
+                onChange={(e) => setCustomLookingFor(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addCustomLookingFor())}
+              />
+              <Button 
+                type="button" 
+                onClick={addCustomLookingFor}
+                size="sm"
+                disabled={!customLookingFor.trim()}
+              >
+                <Plus className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
 
           <Button 
             type="submit" 
@@ -376,12 +521,12 @@ export default function GroupCreationForm({ onSuccess }: GroupCreationFormProps)
           >
             {isSubmitting || createGroupMutation.isPending ? (
               <>
-                <i className="fas fa-spinner fa-spin mr-2"></i>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                 Creating Group...
               </>
             ) : (
               <>
-                <i className="fas fa-plus mr-2"></i>
+                <Plus className="w-4 h-4 mr-2" />
                 Create Group
               </>
             )}
