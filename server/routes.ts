@@ -2,7 +2,63 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { insertMatchSchema, insertMessageSchema } from "@shared/schema";
+import { insertMatchSchema, insertMessageSchema, insertGroupSchema } from "@shared/schema";
+// Import calculateCompatibility function inline to avoid import issues
+function calculateCompatibility(group1: any, group2: any): number {
+  let score = 0;
+  let totalFactors = 0;
+
+  // Interest overlap (40% weight)
+  if (group1.interests && group2.interests) {
+    const sharedInterests = group1.interests.filter((interest: string) => 
+      group2.interests?.includes(interest)
+    );
+    const interestScore = (sharedInterests.length / Math.max(group1.interests.length, group2.interests.length)) * 100;
+    score += interestScore * 0.4;
+    totalFactors += 0.4;
+  }
+
+  // Vibe compatibility (30% weight)
+  if (group1.vibe && group2.vibe) {
+    const vibeCompatibility = getVibeCompatibility(group1.vibe, group2.vibe);
+    score += vibeCompatibility * 0.3;
+    totalFactors += 0.3;
+  }
+
+  // Looking for overlap (20% weight)
+  if (group1.lookingFor && group2.lookingFor) {
+    const lookingForOverlap = group1.lookingFor.some((item: string) =>
+      group2.lookingFor?.some((otherItem: string) => 
+        item.toLowerCase().includes(otherItem.toLowerCase()) || 
+        otherItem.toLowerCase().includes(item.toLowerCase())
+      )
+    );
+    score += (lookingForOverlap ? 100 : 0) * 0.2;
+    totalFactors += 0.2;
+  }
+
+  // Size compatibility (10% weight)
+  if (group1.memberCount && group2.memberCount) {
+    const sizeDiff = Math.abs(group1.memberCount - group2.memberCount);
+    const sizeScore = Math.max(0, 100 - (sizeDiff * 20));
+    score += sizeScore * 0.1;
+    totalFactors += 0.1;
+  }
+
+  return totalFactors > 0 ? Math.round(score / totalFactors) : 0;
+}
+
+function getVibeCompatibility(vibe1: string, vibe2: string): number {
+  const vibeMatrix: Record<string, Record<string, number>> = {
+    "Chill": { "Chill": 100, "Social": 80, "Creative": 70, "Energetic": 50, "Adventure": 40 },
+    "Social": { "Social": 100, "Chill": 80, "Energetic": 90, "Creative": 75, "Adventure": 70 },
+    "Creative": { "Creative": 100, "Chill": 70, "Social": 75, "Energetic": 60, "Adventure": 55 },
+    "Energetic": { "Energetic": 100, "Social": 90, "Adventure": 85, "Chill": 50, "Creative": 60 },
+    "Adventure": { "Adventure": 100, "Energetic": 85, "Social": 70, "Creative": 55, "Chill": 40 }
+  };
+
+  return vibeMatrix[vibe1]?.[vibe2] || 50;
+}
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -27,6 +83,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(group);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch group" });
+    }
+  });
+
+  app.post("/api/groups", async (req, res) => {
+    try {
+      const groupData = insertGroupSchema.parse(req.body);
+      const group = await storage.createGroup(groupData);
+      
+      // Auto-find compatible groups and create matches
+      const allGroups = await storage.getAllGroups();
+      const compatibleGroups = allGroups
+        .filter(g => g.id !== group.id) // Exclude the newly created group
+        .map(g => ({
+          group: g,
+          compatibility: calculateCompatibility(group, g)
+        }))
+        .filter(({ compatibility }) => compatibility > 60) // Only high compatibility matches
+        .sort((a, b) => b.compatibility - a.compatibility)
+        .slice(0, 3); // Top 3 matches
+      
+      // Create matches for compatible groups
+      for (const { group: compatibleGroup, compatibility } of compatibleGroups) {
+        await storage.createMatch({
+          group1Id: group.id,
+          group2Id: compatibleGroup.id,
+          compatibilityScore: compatibility,
+          status: "pending",
+          group1Confirmed: false,
+          group2Confirmed: false
+        });
+      }
+      
+      res.status(201).json({ 
+        group, 
+        matchesFound: compatibleGroups.length,
+        matches: compatibleGroups.map(({ group: g, compatibility }) => ({
+          groupName: g.name,
+          compatibility
+        }))
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid group data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create group" });
     }
   });
 
@@ -94,6 +195,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Create chat room when both confirm
         const chatRoom = await storage.createChatRoom(match.id);
+        
+        // Get both groups to determine shared vibe for venue suggestion
+        const group1 = await storage.getGroup(match.group1Id);
+        const group2 = await storage.getGroup(match.group2Id);
+        
+        if (group1 && group2) {
+          // Find venues that match both groups' vibes
+          const venues = await storage.getVenuesByVibes([group1.vibe, group2.vibe]);
+          
+          if (venues.length > 0) {
+            const topVenue = venues[0];
+            
+            // Create venue suggestion message
+            await storage.createMessage({
+              chatRoomId: chatRoom.id,
+              groupId: "system",
+              senderName: "GroupSync",
+              senderAvatar: null,
+              content: `Perfect match! Here's a venue suggestion that matches your shared vibe.`,
+              type: "venue_suggestion",
+              metadata: {
+                venueId: topVenue.id,
+                venueName: topVenue.name,
+                venueImage: topVenue.imageUrl,
+                venueRating: topVenue.rating,
+                venueDistance: topVenue.distance,
+                venueType: topVenue.categories[0]
+              }
+            });
+          }
+        }
         
         const updatedMatch = await storage.updateMatch(req.params.id, updates);
         res.json({ match: updatedMatch, chatRoom });

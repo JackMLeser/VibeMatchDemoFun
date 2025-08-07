@@ -1,267 +1,226 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, useEffect, useRef } from "react";
-import { useWebSocket } from "@/lib/websocket";
-import type { Message } from "@shared/schema";
-
-interface ChatData {
-  id: string;
-  otherGroup: {
-    id: string;
-    name: string;
-    imageUrl?: string;
-    memberCount: number;
-    isOnline: boolean;
-  };
-  lastMessage?: Message;
-  unreadCount: number;
-}
+import { useState } from "react";
 
 export default function ChatsView() {
-  const [selectedChat, setSelectedChat] = useState<string | null>(null);
-  const [messageInput, setMessageInput] = useState("");
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
 
-  // Mock current group ID
-  const currentGroupId = "current-group-id";
+  // Using a sample group ID - in a real app this would come from auth context
+  const currentGroupId = "cf4d8cb8-eb6b-4e0a-b699-e4ac312f7601";
 
-  const { data: chats, isLoading } = useQuery<ChatData[]>({
+  const { data: chats = [], isLoading } = useQuery({
     queryKey: ["/api/chats", currentGroupId],
+    queryFn: () => fetch(`/api/chats/${currentGroupId}`).then(res => res.json()),
   });
 
-  const { data: messages, isLoading: messagesLoading } = useQuery<Message[]>({
-    queryKey: ["/api/chats", selectedChat, "messages"],
-    enabled: !!selectedChat,
+  const { data: messages = [] } = useQuery({
+    queryKey: ["/api/chats", selectedChatId, "messages"],
+    queryFn: () => selectedChatId ? fetch(`/api/chats/${selectedChatId}/messages`).then(res => res.json()) : [],
+    enabled: !!selectedChatId,
   });
-
-  const { sendMessage, isConnected } = useWebSocket(selectedChat);
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
-  const handleSendMessage = () => {
-    if (!messageInput.trim() || !selectedChat) return;
-
-    sendMessage({
-      type: "send_message",
-      groupId: currentGroupId,
-      senderName: "You", // This would come from user context
-      senderAvatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100",
-      content: messageInput,
-      messageType: "text"
-    });
-
-    setMessageInput("");
-  };
-
-  const selectedChatData = chats?.find(chat => chat.id === selectedChat);
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[600px]">
-        <div className="lg:col-span-1 bg-gray-300 rounded-xl animate-pulse"></div>
-        <div className="lg:col-span-2 bg-gray-300 rounded-xl animate-pulse"></div>
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center">
+          <i className="fas fa-spinner fa-spin text-4xl text-gray-400 mb-4"></i>
+          <p className="text-gray-600">Loading your chats...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[600px]">
-      {/* Chat List */}
-      <div className="lg:col-span-1">
-        <div className="bg-white rounded-xl shadow-sm h-full overflow-hidden">
-          <div className="p-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900">Active Chats</h3>
-          </div>
-          <div className="overflow-y-auto h-full">
-            {chats?.map((chat) => (
-              <div 
+    <div className="h-screen flex">
+      {/* Chat List Sidebar */}
+      <div className="w-1/3 bg-white border-r border-gray-200">
+        <div className="p-4 border-b border-gray-200">
+          <h2 className="text-xl font-semibold text-gray-900">Your Chats</h2>
+          <p className="text-sm text-gray-600">{chats.length} active conversations</p>
+        </div>
+        
+        <div className="overflow-y-auto">
+          {chats.length === 0 ? (
+            <div className="p-4 text-center">
+              <i className="fas fa-comments text-4xl text-gray-300 mb-3"></i>
+              <p className="text-gray-600">No active chats yet</p>
+              <p className="text-sm text-gray-500">Confirm matches to start chatting!</p>
+            </div>
+          ) : (
+            chats.map((chat: any) => (
+              <div
                 key={chat.id}
-                onClick={() => setSelectedChat(chat.id)}
-                className={`chat-item p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer ${
-                  selectedChat === chat.id ? "active" : ""
+                onClick={() => setSelectedChatId(chat.id)}
+                className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${
+                  selectedChatId === chat.id ? 'bg-blue-50 border-l-4 border-l-blue-500' : ''
                 }`}
               >
                 <div className="flex items-center space-x-3">
-                  <img 
-                    src={chat.otherGroup.imageUrl} 
-                    alt={chat.otherGroup.name} 
-                    className="w-12 h-12 rounded-lg object-cover" 
+                  <img
+                    src={chat.otherGroup?.imageUrl || "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"}
+                    alt={chat.otherGroup?.name}
+                    className="w-12 h-12 rounded-full object-cover"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-sm font-medium text-gray-900 truncate">
-                        {chat.otherGroup.name}
-                      </h4>
+                    <h3 className="font-medium text-gray-900 truncate">{chat.otherGroup?.name}</h3>
+                    <p className="text-sm text-gray-600 truncate">
+                      {chat.lastMessage?.content || "No messages yet"}
+                    </p>
+                    <div className="flex items-center justify-between mt-1">
                       <span className="text-xs text-gray-500">
-                        {chat.lastMessage ? "2m ago" : ""}
+                        {chat.lastMessage?.createdAt ? new Date(chat.lastMessage.createdAt).toLocaleDateString() : ''}
                       </span>
+                      {chat.unreadCount > 0 && (
+                        <span className="bg-red-500 text-white text-xs rounded-full px-2 py-1">
+                          {chat.unreadCount}
+                        </span>
+                      )}
                     </div>
-                    {chat.lastMessage && (
-                      <p className="text-sm text-gray-600 truncate">
-                        {chat.lastMessage.content}
-                      </p>
-                    )}
-                    {chat.unreadCount > 0 && (
-                      <span className="bg-secondary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center mt-1">
-                        {chat.unreadCount}
-                      </span>
-                    )}
                   </div>
                 </div>
               </div>
-            ))}
-
-            {chats?.length === 0 && (
-              <div className="p-8 text-center">
-                <i className="fas fa-comments text-3xl text-gray-300 mb-4"></i>
-                <p className="text-gray-600">No active chats yet</p>
-              </div>
-            )}
-          </div>
+            ))
+          )}
         </div>
       </div>
 
-      {/* Chat Window */}
-      <div className="lg:col-span-2">
-        <div className="bg-white rounded-xl shadow-sm h-full flex flex-col">
-          {selectedChat && selectedChatData ? (
-            <>
-              {/* Chat Header */}
-              <div className="flex items-center justify-between p-4 border-b border-gray-200">
+      {/* Chat Messages Area */}
+      <div className="flex-1 flex flex-col">
+        {selectedChatId ? (
+          <>
+            {/* Chat Header */}
+            <div className="p-4 bg-white border-b border-gray-200">
+              <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
-                  <img 
-                    src={selectedChatData.otherGroup.imageUrl} 
-                    alt={selectedChatData.otherGroup.name} 
-                    className="w-10 h-10 rounded-lg object-cover" 
+                  <img
+                    src={chats.find((c: any) => c.id === selectedChatId)?.otherGroup?.imageUrl || "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"}
+                    alt="Group"
+                    className="w-10 h-10 rounded-full object-cover"
                   />
                   <div>
-                    <h3 className="font-medium text-gray-900">{selectedChatData.otherGroup.name}</h3>
-                    <p className="text-sm text-gray-500">
-                      {selectedChatData.otherGroup.memberCount} members • {
-                        isConnected ? "Online" : "Connecting..."
-                      }
+                    <h3 className="font-medium text-gray-900">
+                      {chats.find((c: any) => c.id === selectedChatId)?.otherGroup?.name}
+                    </h3>
+                    <p className="text-sm text-gray-600">
+                      {chats.find((c: any) => c.id === selectedChatId)?.otherGroup?.memberCount} members
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <button className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
-                    <i className="fas fa-map-marker-alt"></i>
+                <div className="flex space-x-2">
+                  <button className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg">
+                    <i className="fas fa-phone"></i>
                   </button>
-                  <button className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
-                    <i className="fas fa-info-circle"></i>
+                  <button className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg">
+                    <i className="fas fa-video"></i>
                   </button>
-                </div>
-              </div>
-
-              {/* Messages */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {messagesLoading ? (
-                  <div className="flex justify-center">
-                    <i className="fas fa-spinner fa-spin text-gray-400"></i>
-                  </div>
-                ) : (
-                  messages?.map((message) => {
-                    const isOwnMessage = message.groupId === currentGroupId;
-                    
-                    if (message.type === "venue_suggestion") {
-                      return (
-                        <div key={message.id} className="venue-suggestion bg-gradient-to-r from-primary/10 to-secondary/10 rounded-xl p-4 mb-4">
-                          <div className="flex items-center space-x-2 mb-2">
-                            <i className="fas fa-magic text-primary"></i>
-                            <span className="text-sm font-medium text-gray-700">Venue Suggestion</span>
-                          </div>
-                          <div className="bg-white rounded-lg p-3">
-                            <div className="flex items-center space-x-3">
-                              <img 
-                                src={message.metadata?.venueImage} 
-                                alt={message.metadata?.venueName} 
-                                className="w-16 h-16 rounded-lg object-cover" 
-                              />
-                              <div className="flex-1">
-                                <h4 className="font-medium text-gray-900">{message.metadata?.venueName}</h4>
-                                <p className="text-sm text-gray-600">{message.content}</p>
-                                <div className="flex items-center space-x-2 mt-1">
-                                  <span className="text-xs bg-accent/10 text-accent px-2 py-1 rounded-full">
-                                    {message.metadata?.venueType}
-                                  </span>
-                                  <span className="text-xs text-gray-500">
-                                    ⭐ {((message.metadata?.venueRating || 0) / 10).toFixed(1)}
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <div 
-                        key={message.id} 
-                        className={`flex items-start space-x-3 ${isOwnMessage ? "flex-row-reverse" : ""}`}
-                      >
-                        <img 
-                          src={message.senderAvatar ?? ""} 
-                          alt={message.senderName} 
-                          className="w-8 h-8 rounded-full object-cover" 
-                        />
-                        <div className={`flex-1 ${isOwnMessage ? "text-right" : ""}`}>
-                          <div className={`flex items-center space-x-2 mb-1 ${isOwnMessage ? "justify-end" : ""}`}>
-                            <span className="text-sm font-medium text-gray-900">{message.senderName}</span>
-                            <span className="text-xs text-gray-500">
-                              {new Date(message.createdAt!).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                            </span>
-                          </div>
-                          <div className={`rounded-xl p-3 max-w-md ${
-                            isOwnMessage 
-                              ? "bg-primary text-white rounded-tr-md ml-auto" 
-                              : "bg-gray-100 rounded-tl-md"
-                          }`}>
-                            <p className="text-sm">{message.content}</p>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-                <div ref={messagesEndRef} />
-              </div>
-
-              {/* Message Input */}
-              <div className="border-t border-gray-200 p-4">
-                <div className="flex items-center space-x-3">
-                  <button className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
-                    <i className="fas fa-paperclip"></i>
-                  </button>
-                  <input 
-                    type="text" 
-                    placeholder="Type your message..." 
-                    value={messageInput}
-                    onChange={(e) => setMessageInput(e.target.value)}
-                    onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
-                    className="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-transparent" 
-                  />
-                  <button 
-                    onClick={handleSendMessage}
-                    disabled={!messageInput.trim() || !isConnected}
-                    className="bg-primary text-white p-2 rounded-lg hover:bg-primary/90 disabled:opacity-50"
-                  >
-                    <i className="fas fa-paper-plane"></i>
+                  <button className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg">
+                    <i className="fas fa-ellipsis-v"></i>
                   </button>
                 </div>
-              </div>
-            </>
-          ) : (
-            <div className="flex-1 flex items-center justify-center">
-              <div className="text-center">
-                <i className="fas fa-comments text-4xl text-gray-300 mb-4"></i>
-                <h3 className="text-lg font-medium text-gray-900 mb-2">Select a chat to start messaging</h3>
-                <p className="text-gray-600">Choose from your active conversations on the left</p>
               </div>
             </div>
-          )}
-        </div>
+
+            {/* Messages */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              {messages.map((message: any) => (
+                <div key={message.id}>
+                  {message.type === "venue_suggestion" ? (
+                    /* Venue Suggestion Card */
+                    <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg p-4 border border-purple-200">
+                      <div className="flex items-start space-x-3">
+                        <div className="bg-purple-100 p-2 rounded-full">
+                          <i className="fas fa-map-marker-alt text-purple-600"></i>
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm text-purple-800 font-medium mb-2">
+                            <i className="fas fa-robot mr-1"></i>
+                            GroupSync Venue Suggestion
+                          </p>
+                          <p className="text-gray-700 mb-3">{message.content}</p>
+                          
+                          {message.metadata && (
+                            <div className="bg-white rounded-lg p-3 border border-purple-200">
+                              <div className="flex items-center space-x-3">
+                                <img
+                                  src={message.metadata.venueImage || "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"}
+                                  alt={message.metadata.venueName}
+                                  className="w-12 h-12 rounded-lg object-cover"
+                                />
+                                <div className="flex-1">
+                                  <h4 className="font-medium text-gray-900">{message.metadata.venueName}</h4>
+                                  <div className="flex items-center space-x-2 mt-1">
+                                    <div className="flex items-center">
+                                      <i className="fas fa-star text-yellow-400 text-sm"></i>
+                                      <span className="text-sm text-gray-600 ml-1">{message.metadata.venueRating}/50</span>
+                                    </div>
+                                    <span className="text-gray-300">•</span>
+                                    <span className="text-sm text-gray-600">{message.metadata.venueDistance}km away</span>
+                                    <span className="text-gray-300">•</span>
+                                    <span className="text-sm text-purple-600">{message.metadata.venueType}</span>
+                                  </div>
+                                </div>
+                                <button className="bg-purple-600 text-white px-3 py-1 rounded-lg text-sm hover:bg-purple-700 transition-colors">
+                                  <i className="fas fa-external-link-alt mr-1"></i>
+                                  View
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    /* Regular Message */
+                    <div className={`flex ${message.groupId === currentGroupId ? 'justify-end' : 'justify-start'}`}>
+                      <div className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
+                        message.groupId === currentGroupId
+                          ? 'bg-blue-500 text-white'
+                          : 'bg-gray-200 text-gray-900'
+                      }`}>
+                        <p className="text-sm">{message.content}</p>
+                        <p className={`text-xs mt-1 ${
+                          message.groupId === currentGroupId ? 'text-blue-100' : 'text-gray-500'
+                        }`}>
+                          {new Date(message.createdAt).toLocaleTimeString()}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Message Input */}
+            <div className="p-4 bg-white border-t border-gray-200">
+              <div className="flex items-center space-x-3">
+                <button className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg">
+                  <i className="fas fa-plus"></i>
+                </button>
+                <div className="flex-1 relative">
+                  <input
+                    type="text"
+                    placeholder="Type a message..."
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <button className="absolute right-2 top-2 text-gray-600 hover:text-gray-900">
+                    <i className="fas fa-smile"></i>
+                  </button>
+                </div>
+                <button className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-600 transition-colors">
+                  <i className="fas fa-paper-plane"></i>
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          /* No Chat Selected */
+          <div className="flex-1 flex items-center justify-center bg-gray-50">
+            <div className="text-center">
+              <i className="fas fa-comments text-6xl text-gray-300 mb-4"></i>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">Select a chat to start messaging</h3>
+              <p className="text-gray-600">Choose a conversation from the sidebar to view messages</p>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

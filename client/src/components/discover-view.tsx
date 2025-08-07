@@ -2,11 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { Group } from "@shared/schema";
 import GroupCard from "./group-card";
+import GroupCreationForm from "./group-creation-form";
 
 export default function DiscoverView() {
   const [vibeFilter, setVibeFilter] = useState("All Vibes");
   const [sizeFilter, setSizeFilter] = useState("Group Size");
   const [distanceFilter, setDistanceFilter] = useState("Distance");
+  const [showCreationForm, setShowCreationForm] = useState(false);
 
   const { data: groups, isLoading } = useQuery<Group[]>({
     queryKey: ["/api/groups"],
@@ -40,15 +42,37 @@ export default function DiscoverView() {
 
   return (
     <div>
-      {/* Hero Section */}
-      <div className="text-center mb-8">
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-          Find Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Group Match</span>
-        </h1>
-        <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-          Connect with like-minded groups, share experiences, and discover amazing venues together.
-        </p>
-      </div>
+      {showCreationForm ? (
+        <div>
+          <div className="flex items-center justify-between mb-6">
+            <button 
+              onClick={() => setShowCreationForm(false)}
+              className="flex items-center text-gray-600 hover:text-gray-900"
+            >
+              <i className="fas fa-arrow-left mr-2"></i>
+              Back to Discovery
+            </button>
+          </div>
+          <GroupCreationForm onSuccess={() => setShowCreationForm(false)} />
+        </div>
+      ) : (
+        <>
+          {/* Hero Section */}
+          <div className="text-center mb-8">
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+              Find Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Group Match</span>
+            </h1>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-6">
+              Connect with like-minded groups, share experiences, and discover amazing venues together.
+            </p>
+            <button 
+              onClick={() => setShowCreationForm(true)}
+              className="bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors"
+            >
+              <i className="fas fa-plus mr-2"></i>
+              Create Your Group
+            </button>
+          </div>
 
       {/* Filters */}
       <div className="bg-white rounded-xl shadow-sm p-6 mb-8">
@@ -99,13 +123,15 @@ export default function DiscoverView() {
         ))}
       </div>
 
-      {/* Load More Button */}
-      <div className="text-center mt-8">
-        <button className="bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-50 transition-colors">
-          <i className="fas fa-spinner mr-2"></i>
-          Load More Groups
-        </button>
-      </div>
+          {/* Load More Button */}
+          <div className="text-center mt-8">
+            <button className="bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+              <i className="fas fa-spinner mr-2"></i>
+              Load More Groups
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

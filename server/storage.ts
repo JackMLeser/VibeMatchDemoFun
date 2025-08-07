@@ -209,7 +209,7 @@ export class MemStorage implements IStorage {
       isOnline: insertGroup.isOnline || null,
       location: insertGroup.location || null,
       distanceAway: insertGroup.distanceAway || null,
-      members: insertGroup.members || null
+      members: (insertGroup.members as any) || null
     };
     this.groups.set(id, group);
     return group;
@@ -292,7 +292,14 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
       senderAvatar: insertMessage.senderAvatar || null,
       type: insertMessage.type || "text",
-      metadata: insertMessage.metadata || null
+      metadata: insertMessage.metadata ? {
+        venueId: insertMessage.metadata.venueId as string,
+        venueName: insertMessage.metadata.venueName as string,
+        venueImage: insertMessage.metadata.venueImage as string,
+        venueRating: insertMessage.metadata.venueRating as number,
+        venueDistance: insertMessage.metadata.venueDistance as number,
+        venueType: insertMessage.metadata.venueType as string
+      } : null
     };
     this.messages.set(id, message);
     return message;
