@@ -4,13 +4,15 @@ import type { Group } from "@shared/schema";
 import GroupCard from "./group-card";
 import GroupCreationForm from "./group-creation-form";
 
-export default function DiscoverView() {
+interface DiscoverViewProps {
+  currentGroupId: string;
+}
+
+export default function DiscoverView({ currentGroupId }: DiscoverViewProps) {
   const [vibeFilter, setVibeFilter] = useState("All Vibes");
   const [sizeFilter, setSizeFilter] = useState("Group Size");
   const [distanceFilter, setDistanceFilter] = useState("Distance");
   const [showCreationForm, setShowCreationForm] = useState(false);
-
-  const currentGroupId = localStorage.getItem("currentGroupId");
 
   const { data: groups, isLoading } = useQuery<Group[]>({
     queryKey: ["/api/groups"],

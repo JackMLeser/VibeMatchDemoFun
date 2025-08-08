@@ -7,9 +7,14 @@ import { useToast } from "@/hooks/use-toast";
 interface GroupCardProps {
   group: Group;
   onConnect?: (matchId: string) => void;
+  currentGroupId: string;
 }
 
-export default function GroupCard({ group }: GroupCardProps) {
+export default function GroupCard({
+  group,
+  onConnect,
+  currentGroupId,
+}: GroupCardProps) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -43,6 +48,32 @@ export default function GroupCard({ group }: GroupCardProps) {
     };
     return icons[vibe as keyof typeof icons] || "fas fa-heart";
   };
+
+  const connectMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("POST", "/api/matches", {
+        group1Id: currentGroupId,
+        group2Id: group.id,
+        compatibilityScore: compatibility,
+        status: "pending",
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Connection Sent!",
+        description: `Your connection request has been sent to ${group.name}.`,
+      });
+      queryClient.invalidateQueries(["matches"]);
+    },
+    onError: (error: any) => {
+      console.error("❌ Match creation failed:", error);
+      toast({
+        title: "Match Failed",
+        description: error?.message || "Could not connect groups.",
+        variant: "destructive",
+      });
+    },
+  });
 
   return (
     <div className="group-card bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100">
@@ -135,14 +166,20 @@ export default function GroupCard({ group }: GroupCardProps) {
         <div className="flex space-x-3">
           <button
             onClick={() => {
-              console.log("🧪 Connect clicked for:", group.id);
+              console.log("🔁 Connect clicked!");
+              console.log("📦 currentGroupId:", currentGroupId); // NEW
 
-              if (onConnect) {
-                console.log("🧪 Using onConnect with matchId:", group.id);
-                onConnect(group.id);
-              } else {
-                console.warn("❗ No onConnect function provided!");
+              if (!currentGroupId) {
+                toast({
+                  title: "Error",
+                  description: "Current group ID not set.",
+                  variant: "destructive",
+                });
+                console.warn("⚠️ currentGroupId is undefined");
+                return;
               }
+
+              connectMutation.mutate();
             }}
             className="flex-1 bg-primary text-white py-2 px-4 rounded-lg font-medium hover:bg-primary/90 transition-colors"
           >
