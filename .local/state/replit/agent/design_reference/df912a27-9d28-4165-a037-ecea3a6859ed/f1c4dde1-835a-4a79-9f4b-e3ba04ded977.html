@@ -1,0 +1,871 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GroupSync - Connect Groups, Share Vibes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    primary: '#6366F1',
+                    secondary: '#EC4899',
+                    accent: '#10B981',
+                    success: '#10B981',
+                    warning: '#F59E0B',
+                    danger: '#EF4444'
+                },
+                fontFamily: {
+                    'sans': ['Inter', 'system-ui', 'sans-serif']
+                },
+                animation: {
+                    'pulse-slow': 'pulse 3s infinite',
+                    'bounce-gentle': 'bounce 2s infinite'
+                }
+            }
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- @COMPONENT: AppContainer -->
+    <div id="app" class="min-h-screen">
+        
+        <!-- @COMPONENT: Navigation -->
+        <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gradient-to-r from-primary to-secondary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-users text-white text-sm"></i>
+                        </div>
+                        <span class="text-xl font-bold text-gray-900">GroupSync</span>
+                    </div>
+                    
+                    <!-- Desktop Navigation -->
+                    <div class="hidden md:flex items-center space-x-6">
+                        <button data-view="discover" class="nav-btn active text-primary font-medium">Discover</button>
+                        <button data-view="matches" class="nav-btn text-gray-600 hover:text-primary">Matches</button>
+                        <button data-view="chats" class="nav-btn text-gray-600 hover:text-primary relative">
+                            Chats
+                            <span class="absolute -top-2 -right-2 bg-secondary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+                        </button>
+                        <button data-view="profile" class="nav-btn text-gray-600 hover:text-primary">Profile</button>
+                    </div>
+
+                    <!-- Mobile Menu Button -->
+                    <button class="md:hidden p-2 text-gray-600">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        <!-- @END_COMPONENT: Navigation -->
+
+        <!-- @COMPONENT: MainContent -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            
+            <!-- @COMPONENT: DiscoverView -->
+            <div id="discover-view" class="view-container">
+                <!-- Hero Section -->
+                <div class="text-center mb-8">
+                    <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                        Find Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Group Match</span>
+                    </h1>
+                    <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                        Connect with like-minded groups, share experiences, and discover amazing venues together.
+                    </p>
+                </div>
+
+                <!-- Filters -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+                    <div class="flex flex-wrap gap-4 items-center">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-filter text-gray-400"></i>
+                            <span class="font-medium text-gray-700">Filters:</span>
+                        </div>
+                        <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option>All Vibes</option>
+                            <option>Chill</option>
+                            <option>Energetic</option>
+                            <option>Adventure</option>
+                            <option>Creative</option>
+                        </select>
+                        <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option>Group Size</option>
+                            <option>2-3 people</option>
+                            <option>4-6 people</option>
+                            <option>7+ people</option>
+                        </select>
+                        <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option>Distance</option>
+                            <option>Within 5 miles</option>
+                            <option>Within 10 miles</option>
+                            <option>Within 25 miles</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Group Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    
+                    <!-- @MAP: groups.map(group => ( -->
+                    
+                    <!-- Group Card 1 -->
+                    <div class="group-card bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100">
+                        <!-- Group Image -->
+                        <!-- A diverse group of young friends laughing together at a coffee shop -->
+                        <div class="h-48 bg-cover bg-center relative" style="background-image: url('https://images.unsplash.com/photo-1529156069898-49953e39b3ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400');">
+                            <div class="absolute top-4 left-4">
+                                <span class="bg-accent text-white px-3 py-1 rounded-full text-sm font-medium">
+                                    <i class="fas fa-circle text-xs mr-1"></i>
+                                    Online
+                                </span>
+                            </div>
+                            <div class="absolute top-4 right-4">
+                                <span class="bg-white/90 backdrop-blur-sm text-gray-700 px-3 py-1 rounded-full text-sm font-medium">
+                                    4 members
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-3">
+                                <h3 class="text-lg font-semibold text-gray-900" data-bind="group.name">Coffee Enthusiasts</h3>
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <span class="text-sm text-gray-600" data-bind="group.rating">4.8</span>
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-600 text-sm mb-4" data-bind="group.description">
+                                We love exploring local coffee shops and trying new brewing methods. Looking for fellow caffeine addicts to join our weekend coffee tours!
+                            </p>
+                            
+                            <!-- Interests Tags -->
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-3 py-1 bg-primary/10 text-primary text-xs rounded-full font-medium">Coffee</span>
+                                <span class="px-3 py-1 bg-secondary/10 text-secondary text-xs rounded-full font-medium">Food</span>
+                                <span class="px-3 py-1 bg-accent/10 text-accent text-xs rounded-full font-medium">Exploration</span>
+                            </div>
+                            
+                            <!-- Vibe Indicator -->
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm text-gray-500">Vibe:</span>
+                                    <span class="px-3 py-1 bg-yellow-100 text-yellow-800 text-sm rounded-full font-medium">
+                                        <i class="fas fa-coffee mr-1"></i>
+                                        Chill
+                                    </span>
+                                </div>
+                                <span class="text-sm text-gray-500">2.3 miles away</span>
+                            </div>
+                            
+                            <!-- Match Percentage -->
+                            <div class="mb-4">
+                                <div class="flex items-center justify-between text-sm mb-1">
+                                    <span class="text-gray-600">Compatibility</span>
+                                    <span class="text-accent font-medium">92%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-accent h-2 rounded-full" style="width: 92%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="flex space-x-3">
+                                <button class="flex-1 bg-primary text-white py-2 px-4 rounded-lg font-medium hover:bg-primary/90 transition-colors" data-event="click:showGroupDetails">
+                                    <i class="fas fa-heart mr-2"></i>
+                                    Connect
+                                </button>
+                                <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors" data-event="click:viewProfile">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Group Card 2 -->
+                    <div class="group-card bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100">
+                        <!-- A group of friends hiking on a mountain trail with backpacks -->
+                        <div class="h-48 bg-cover bg-center relative" style="background-image: url('https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400');">
+                            <div class="absolute top-4 left-4">
+                                <span class="bg-accent text-white px-3 py-1 rounded-full text-sm font-medium">
+                                    <i class="fas fa-circle text-xs mr-1"></i>
+                                    Online
+                                </span>
+                            </div>
+                            <div class="absolute top-4 right-4">
+                                <span class="bg-white/90 backdrop-blur-sm text-gray-700 px-3 py-1 rounded-full text-sm font-medium">
+                                    6 members
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-3">
+                                <h3 class="text-lg font-semibold text-gray-900">Adventure Seekers</h3>
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <span class="text-sm text-gray-600">4.9</span>
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-600 text-sm mb-4">
+                                Weekend warriors who love hiking, rock climbing, and outdoor adventures. Always planning the next epic trip!
+                            </p>
+                            
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-3 py-1 bg-primary/10 text-primary text-xs rounded-full font-medium">Hiking</span>
+                                <span class="px-3 py-1 bg-secondary/10 text-secondary text-xs rounded-full font-medium">Outdoors</span>
+                                <span class="px-3 py-1 bg-accent/10 text-accent text-xs rounded-full font-medium">Adventure</span>
+                                <span class="px-3 py-1 bg-warning/10 text-warning text-xs rounded-full font-medium">Fitness</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm text-gray-500">Vibe:</span>
+                                    <span class="px-3 py-1 bg-orange-100 text-orange-800 text-sm rounded-full font-medium">
+                                        <i class="fas fa-bolt mr-1"></i>
+                                        Energetic
+                                    </span>
+                                </div>
+                                <span class="text-sm text-gray-500">5.7 miles away</span>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex items-center justify-between text-sm mb-1">
+                                    <span class="text-gray-600">Compatibility</span>
+                                    <span class="text-accent font-medium">87%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-accent h-2 rounded-full" style="width: 87%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex space-x-3">
+                                <button class="flex-1 bg-primary text-white py-2 px-4 rounded-lg font-medium hover:bg-primary/90 transition-colors">
+                                    <i class="fas fa-heart mr-2"></i>
+                                    Connect
+                                </button>
+                                <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Group Card 3 -->
+                    <div class="group-card bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100">
+                        <!-- A group of creative people working on art and crafts in a bright studio -->
+                        <div class="h-48 bg-cover bg-center relative" style="background-image: url('https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400');">
+                            <div class="absolute top-4 left-4">
+                                <span class="bg-gray-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                                    <i class="fas fa-circle text-xs mr-1"></i>
+                                    Away
+                                </span>
+                            </div>
+                            <div class="absolute top-4 right-4">
+                                <span class="bg-white/90 backdrop-blur-sm text-gray-700 px-3 py-1 rounded-full text-sm font-medium">
+                                    5 members
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-3">
+                                <h3 class="text-lg font-semibold text-gray-900">Creative Collective</h3>
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <span class="text-sm text-gray-600">4.7</span>
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-600 text-sm mb-4">
+                                Artists, designers, and makers who love creating together. From painting nights to DIY workshops, we're always making something beautiful!
+                            </p>
+                            
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-3 py-1 bg-primary/10 text-primary text-xs rounded-full font-medium">Art</span>
+                                <span class="px-3 py-1 bg-secondary/10 text-secondary text-xs rounded-full font-medium">Design</span>
+                                <span class="px-3 py-1 bg-accent/10 text-accent text-xs rounded-full font-medium">DIY</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm text-gray-500">Vibe:</span>
+                                    <span class="px-3 py-1 bg-purple-100 text-purple-800 text-sm rounded-full font-medium">
+                                        <i class="fas fa-palette mr-1"></i>
+                                        Creative
+                                    </span>
+                                </div>
+                                <span class="text-sm text-gray-500">3.1 miles away</span>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex items-center justify-between text-sm mb-1">
+                                    <span class="text-gray-600">Compatibility</span>
+                                    <span class="text-accent font-medium">78%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-accent h-2 rounded-full" style="width: 78%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex space-x-3">
+                                <button class="flex-1 bg-primary text-white py-2 px-4 rounded-lg font-medium hover:bg-primary/90 transition-colors">
+                                    <i class="fas fa-heart mr-2"></i>
+                                    Connect
+                                </button>
+                                <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Load More Button -->
+                <div class="text-center mt-8">
+                    <button class="bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                        <i class="fas fa-spinner mr-2"></i>
+                        Load More Groups
+                    </button>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: DiscoverView -->
+
+            <!-- @COMPONENT: MatchesView -->
+            <div id="matches-view" class="view-container hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900">Your Matches</h2>
+                    <span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium">5 pending</span>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Match Card -->
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                        <div class="flex items-start space-x-4">
+                            <!-- Group of people at a game night with board games -->
+                            <img src="https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200" alt="Board Game Masters group" class="w-20 h-20 rounded-xl object-cover" />
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="text-lg font-semibold text-gray-900">Board Game Masters</h3>
+                                    <span class="bg-warning/10 text-warning px-3 py-1 rounded-full text-sm font-medium">
+                                        <i class="fas fa-clock mr-1"></i>
+                                        Pending
+                                    </span>
+                                </div>
+                                <p class="text-gray-600 text-sm mb-3">92% compatibility • 6 shared interests</p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="px-2 py-1 bg-primary/10 text-primary text-xs rounded-full">Board Games</span>
+                                    <span class="px-2 py-1 bg-secondary/10 text-secondary text-xs rounded-full">Strategy</span>
+                                    <span class="px-2 py-1 bg-accent/10 text-accent text-xs rounded-full">Social</span>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <button class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90">
+                                        <i class="fas fa-check mr-1"></i>
+                                        Confirm Match
+                                    </button>
+                                    <button class="border border-gray-300 text-gray-600 px-4 py-2 rounded-lg text-sm hover:bg-gray-50">
+                                        <i class="fas fa-times mr-1"></i>
+                                        Pass
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confirmed Match -->
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-accent">
+                        <div class="flex items-start space-x-4">
+                            <!-- Group of friends cooking together in a kitchen -->
+                            <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200" alt="Cooking Squad group" class="w-20 h-20 rounded-xl object-cover" />
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="text-lg font-semibold text-gray-900">Cooking Squad</h3>
+                                    <span class="bg-accent/10 text-accent px-3 py-1 rounded-full text-sm font-medium">
+                                        <i class="fas fa-check-circle mr-1"></i>
+                                        Matched!
+                                    </span>
+                                </div>
+                                <p class="text-gray-600 text-sm mb-3">89% compatibility • Both groups confirmed</p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="px-2 py-1 bg-primary/10 text-primary text-xs rounded-full">Cooking</span>
+                                    <span class="px-2 py-1 bg-secondary/10 text-secondary text-xs rounded-full">Food</span>
+                                    <span class="px-2 py-1 bg-accent/10 text-accent text-xs rounded-full">Social</span>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <button class="bg-secondary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-secondary/90" data-event="click:openChat">
+                                        <i class="fas fa-comments mr-1"></i>
+                                        Start Chatting
+                                    </button>
+                                    <button class="bg-accent text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-accent/90">
+                                        <i class="fas fa-map-marker-alt mr-1"></i>
+                                        Find Venue
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: MatchesView -->
+
+            <!-- @COMPONENT: ChatsView -->
+            <div id="chats-view" class="view-container hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[600px]">
+                    
+                    <!-- Chat List -->
+                    <div class="lg:col-span-1">
+                        <div class="bg-white rounded-xl shadow-sm h-full overflow-hidden">
+                            <div class="p-4 border-b border-gray-200">
+                                <h3 class="text-lg font-semibold text-gray-900">Active Chats</h3>
+                            </div>
+                            <div class="overflow-y-auto h-full">
+                                
+                                <!-- Chat Item -->
+                                <div class="chat-item active p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer">
+                                    <div class="flex items-center space-x-3">
+                                        <!-- Group of friends cooking together -->
+                                        <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" alt="Cooking Squad" class="w-12 h-12 rounded-lg object-cover" />
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between">
+                                                <h4 class="text-sm font-medium text-gray-900 truncate">Cooking Squad</h4>
+                                                <span class="text-xs text-gray-500">2m ago</span>
+                                            </div>
+                                            <p class="text-sm text-gray-600 truncate">That sounds like an awesome recipe! 🍝</p>
+                                            <span class="bg-secondary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center mt-1">2</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- More Chat Items -->
+                                <div class="chat-item p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer">
+                                    <div class="flex items-center space-x-3">
+                                        <!-- Group of people playing board games -->
+                                        <img src="https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" alt="Board Game Masters" class="w-12 h-12 rounded-lg object-cover" />
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between">
+                                                <h4 class="text-sm font-medium text-gray-900 truncate">Board Game Masters</h4>
+                                                <span class="text-xs text-gray-500">1h ago</span>
+                                            </div>
+                                            <p class="text-sm text-gray-600 truncate">Let's meet at that board game cafe!</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="chat-item p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer">
+                                    <div class="flex items-center space-x-3">
+                                        <!-- Group of photographers with cameras -->
+                                        <img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" alt="Photography Crew" class="w-12 h-12 rounded-lg object-cover" />
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between">
+                                                <h4 class="text-sm font-medium text-gray-900 truncate">Photography Crew</h4>
+                                                <span class="text-xs text-gray-500">3h ago</span>
+                                            </div>
+                                            <p class="text-sm text-gray-600 truncate">The golden hour shots were amazing! 📸</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Window -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white rounded-xl shadow-sm h-full flex flex-col">
+                            
+                            <!-- Chat Header -->
+                            <div class="flex items-center justify-between p-4 border-b border-gray-200">
+                                <div class="flex items-center space-x-3">
+                                    <!-- Group of friends cooking together -->
+                                    <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" alt="Cooking Squad" class="w-10 h-10 rounded-lg object-cover" />
+                                    <div>
+                                        <h3 class="font-medium text-gray-900">Cooking Squad</h3>
+                                        <p class="text-sm text-gray-500">6 members • Online</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <button class="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </button>
+                                    <button class="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
+                                        <i class="fas fa-info-circle"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Messages -->
+                            <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                                
+                                <!-- Venue Suggestion Card -->
+                                <div class="venue-suggestion bg-gradient-to-r from-primary/10 to-secondary/10 rounded-xl p-4 mb-4">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <i class="fas fa-magic text-primary"></i>
+                                        <span class="text-sm font-medium text-gray-700">Venue Suggestion</span>
+                                    </div>
+                                    <div class="bg-white rounded-lg p-3">
+                                        <div class="flex items-center space-x-3">
+                                            <!-- A cozy restaurant kitchen with warm lighting -->
+                                            <img src="https://pixabay.com/get/gf94bec902dab2386a7e0bdc113286c6e49704e93ac9b115af66eabeb4dd38d74059b5e9e87a0d8f0492c5511630de70ec471a9df9f14efaaa510146b9ff17a7a_1280.jpg" alt="Kitchen Workshop Studio" class="w-16 h-16 rounded-lg object-cover" />
+                                            <div class="flex-1">
+                                                <h4 class="font-medium text-gray-900">Kitchen Workshop Studio</h4>
+                                                <p class="text-sm text-gray-600">Perfect for group cooking classes • 2.1 miles away</p>
+                                                <div class="flex items-center space-x-2 mt-1">
+                                                    <span class="text-xs bg-accent/10 text-accent px-2 py-1 rounded-full">Cooking Classes</span>
+                                                    <span class="text-xs text-gray-500">⭐ 4.8</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Message from other group -->
+                                <div class="flex items-start space-x-3">
+                                    <img src="https://pixabay.com/get/g6168da49f8315846fad88930911e38f15686f6eb499e50a8d854e8d23389916521e900668e172c708dbad61d2b95e5887e30da8bef6a33861b1d87a91d304534_1280.jpg" alt="Sarah" class="w-8 h-8 rounded-full object-cover" />
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-1">
+                                            <span class="text-sm font-medium text-gray-900">Sarah</span>
+                                            <span class="text-xs text-gray-500">2:30 PM</span>
+                                        </div>
+                                        <div class="bg-gray-100 rounded-xl rounded-tl-md p-3 max-w-md">
+                                            <p class="text-sm text-gray-900">Hey everyone! So excited to finally chat with you all. We've been looking for a cooking group forever! 🍳</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Message from our group -->
+                                <div class="flex items-start space-x-3 flex-row-reverse">
+                                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" alt="You" class="w-8 h-8 rounded-full object-cover" />
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-1 justify-end">
+                                            <span class="text-xs text-gray-500">2:32 PM</span>
+                                            <span class="text-sm font-medium text-gray-900">You</span>
+                                        </div>
+                                        <div class="bg-primary text-white rounded-xl rounded-tr-md p-3 max-w-md ml-auto">
+                                            <p class="text-sm">Same here! We love trying new recipes together. What kind of cuisine are you most interested in?</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Another message -->
+                                <div class="flex items-start space-x-3">
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" alt="Mike" class="w-8 h-8 rounded-full object-cover" />
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-1">
+                                            <span class="text-sm font-medium text-gray-900">Mike</span>
+                                            <span class="text-xs text-gray-500">2:35 PM</span>
+                                        </div>
+                                        <div class="bg-gray-100 rounded-xl rounded-tl-md p-3 max-w-md">
+                                            <p class="text-sm text-gray-900">We're really into Italian and Asian fusion! That venue suggestion looks perfect. Should we book a session there? 🍝</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Typing indicator -->
+                                <div class="flex items-center space-x-3">
+                                    <img src="https://pixabay.com/get/g74a7c6a52b04aa2cfce46eabb0ee9d8ea17a572f603cb473723bf24b0d88ba784836148932e93607ecd22d1921990743918dc09e224affed57796e87b5eb4135_1280.jpg" alt="Sarah" class="w-8 h-8 rounded-full object-cover" />
+                                    <div class="bg-gray-100 rounded-xl rounded-tl-md p-3">
+                                        <div class="flex space-x-1">
+                                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Message Input -->
+                            <div class="border-t border-gray-200 p-4">
+                                <div class="flex items-center space-x-3">
+                                    <button class="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
+                                        <i class="fas fa-paperclip"></i>
+                                    </button>
+                                    <input type="text" placeholder="Type your message..." class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true" />
+                                    <button class="bg-primary text-white p-2 rounded-lg hover:bg-primary/90">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: ChatsView -->
+
+            <!-- @COMPONENT: ProfileView -->
+            <div id="profile-view" class="view-container hidden">
+                <div class="max-w-4xl mx-auto">
+                    
+                    <!-- Profile Header -->
+                    <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                        <div class="flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-6">
+                            <!-- Current user's group photo -->
+                            <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200" alt="Your Group" class="w-24 h-24 rounded-xl object-cover" />
+                            <div class="flex-1">
+                                <h2 class="text-2xl font-bold text-gray-900 mb-2" data-bind="group.name">Coffee Enthusiasts</h2>
+                                <p class="text-gray-600 mb-3" data-bind="group.description">
+                                    We love exploring local coffee shops and trying new brewing methods. Looking for fellow caffeine addicts to join our weekend coffee tours!
+                                </p>
+                                <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                    <span><i class="fas fa-users mr-1"></i> 4 members</span>
+                                    <span><i class="fas fa-star mr-1"></i> 4.8 rating</span>
+                                    <span><i class="fas fa-calendar mr-1"></i> Active since Jan 2024</span>
+                                </div>
+                            </div>
+                            <button class="bg-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-primary/90">
+                                <i class="fas fa-edit mr-2"></i>
+                                Edit Profile
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        
+                        <!-- Group Members -->
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Group Members</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center space-x-3">
+                                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" alt="Alex" class="w-10 h-10 rounded-full object-cover" />
+                                    <div class="flex-1">
+                                        <div class="flex items-center justify-between">
+                                            <span class="font-medium text-gray-900">Alex Johnson</span>
+                                            <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">Admin</span>
+                                        </div>
+                                        <span class="text-sm text-gray-500">Coffee connoisseur & group founder</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center space-x-3">
+                                    <img src="https://pixabay.com/get/g5917dd5fefd49dc956d0469169af8782c120732412a212d4edd69cd077a8ca70f596b5e350e91125004d2f57389d40c9cfa5161627060f0b23b00a6feb48722b_1280.jpg" alt="Sarah" class="w-10 h-10 rounded-full object-cover" />
+                                    <div class="flex-1">
+                                        <span class="font-medium text-gray-900">Sarah Chen</span>
+                                        <p class="text-sm text-gray-500">Barista & latte art enthusiast</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center space-x-3">
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" alt="Mike" class="w-10 h-10 rounded-full object-cover" />
+                                    <div class="flex-1">
+                                        <span class="font-medium text-gray-900">Mike Rodriguez</span>
+                                        <p class="text-sm text-gray-500">Home brewing expert</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center space-x-3">
+                                    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" alt="Emma" class="w-10 h-10 rounded-full object-cover" />
+                                    <div class="flex-1">
+                                        <span class="font-medium text-gray-900">Emma Thompson</span>
+                                        <p class="text-sm text-gray-500">Coffee shop explorer</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Interests & Vibe -->
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Interests & Vibe</h3>
+                            
+                            <div class="mb-4">
+                                <h4 class="text-sm font-medium text-gray-700 mb-2">Current Vibe</h4>
+                                <span class="px-4 py-2 bg-yellow-100 text-yellow-800 rounded-full font-medium">
+                                    <i class="fas fa-coffee mr-2"></i>
+                                    Chill
+                                </span>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <h4 class="text-sm font-medium text-gray-700 mb-2">Interests</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full">Coffee</span>
+                                    <span class="px-3 py-1 bg-secondary/10 text-secondary text-sm rounded-full">Food</span>
+                                    <span class="px-3 py-1 bg-accent/10 text-accent text-sm rounded-full">Exploration</span>
+                                    <span class="px-3 py-1 bg-warning/10 text-warning text-sm rounded-full">Local Spots</span>
+                                    <span class="px-3 py-1 bg-purple-100 text-purple-800 text-sm rounded-full">Weekends</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-700 mb-2">Looking For</h4>
+                                <div class="space-y-2 text-sm text-gray-600">
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas fa-check text-accent"></i>
+                                        <span>Other coffee enthusiasts</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas fa-check text-accent"></i>
+                                        <span>Weekend activity groups</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas fa-check text-accent"></i>
+                                        <span>Food exploration partners</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div class="bg-white rounded-xl shadow-sm p-6 mt-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Group Statistics</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-primary mb-1">23</div>
+                                <div class="text-sm text-gray-600">Total Matches</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-secondary mb-1">15</div>
+                                <div class="text-sm text-gray-600">Active Chats</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-accent mb-1">8</div>
+                                <div class="text-sm text-gray-600">Venues Visited</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-warning mb-1">4.8</div>
+                                <div class="text-sm text-gray-600">Average Rating</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: ProfileView -->
+
+        </main>
+        <!-- @END_COMPONENT: MainContent -->
+
+        <!-- @COMPONENT: MobileNavigation -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-2">
+            <div class="flex justify-around">
+                <button data-view="discover" class="mobile-nav-btn active flex flex-col items-center py-2 px-3 text-primary">
+                    <i class="fas fa-compass text-lg mb-1"></i>
+                    <span class="text-xs">Discover</span>
+                </button>
+                <button data-view="matches" class="mobile-nav-btn flex flex-col items-center py-2 px-3 text-gray-600">
+                    <i class="fas fa-heart text-lg mb-1"></i>
+                    <span class="text-xs">Matches</span>
+                </button>
+                <button data-view="chats" class="mobile-nav-btn flex flex-col items-center py-2 px-3 text-gray-600 relative">
+                    <i class="fas fa-comments text-lg mb-1"></i>
+                    <span class="text-xs">Chats</span>
+                    <span class="absolute -top-1 -right-1 bg-secondary text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+                </button>
+                <button data-view="profile" class="mobile-nav-btn flex flex-col items-center py-2 px-3 text-gray-600">
+                    <i class="fas fa-user text-lg mb-1"></i>
+                    <span class="text-xs">Profile</span>
+                </button>
+            </div>
+        </nav>
+        <!-- @END_COMPONENT: MobileNavigation -->
+
+    </div>
+    <!-- @END_COMPONENT: AppContainer -->
+
+    <script>
+    (function() {
+        // @STATE: currentView:string = 'discover'
+        // @STATE: activeChat:object = null
+        
+        // Navigation functionality
+        const navButtons = document.querySelectorAll('.nav-btn, .mobile-nav-btn');
+        const viewContainers = document.querySelectorAll('.view-container');
+        
+        function showView(viewName) {
+            // Hide all views
+            viewContainers.forEach(view => view.classList.add('hidden'));
+            
+            // Show selected view
+            const targetView = document.getElementById(viewName + '-view');
+            if (targetView) {
+                targetView.classList.remove('hidden');
+            }
+            
+            // Update navigation state
+            navButtons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.view === viewName) {
+                    btn.classList.add('active');
+                    
+                    // Update colors for active state
+                    if (btn.classList.contains('nav-btn')) {
+                        btn.classList.remove('text-gray-600');
+                        btn.classList.add('text-primary', 'font-medium');
+                    } else {
+                        btn.classList.remove('text-gray-600');
+                        btn.classList.add('text-primary');
+                    }
+                } else {
+                    // Reset inactive state
+                    if (btn.classList.contains('nav-btn')) {
+                        btn.classList.remove('text-primary', 'font-medium');
+                        btn.classList.add('text-gray-600');
+                    } else {
+                        btn.classList.remove('text-primary');
+                        btn.classList.add('text-gray-600');
+                    }
+                }
+            });
+        }
+        
+        // Add click listeners to navigation buttons
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const viewName = button.dataset.view;
+                if (viewName) {
+                    showView(viewName);
+                }
+            });
+        });
+        
+        // Chat item selection functionality
+        const chatItems = document.querySelectorAll('.chat-item');
+        chatItems.forEach(item => {
+            item.addEventListener('click', () => {
+                chatItems.forEach(ci => ci.classList.remove('active'));
+                item.classList.add('active');
+                // TODO: Load selected chat conversation
+            });
+        });
+        
+        // Group card interactions
+        const groupCards = document.querySelectorAll('.group-card');
+        groupCards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-4px)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // Mock form submission prevention
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                // TODO: Implement form submission logic
+            });
+        });
+        
+        // Initialize app
+        showView('discover');
+        
+        // TODO: Implement real-time chat functionality
+        // TODO: Implement matching algorithm
+        // TODO: Implement venue suggestion system
+        // TODO: Add group management features
+        // TODO: Add notification system
+        
+    })();
+    </script>
+
+</body>
+</html>

@@ -4,9 +4,9 @@ import type { Group } from "@shared/schema";
 import GroupCard from "./group-card";
 import GroupCreationForm from "./group-creation-form";
 
-interface DiscoverViewProps {
+type DiscoverViewProps = {
   currentGroupId: string;
-}
+};
 
 export default function DiscoverView({ currentGroupId }: DiscoverViewProps) {
   const [vibeFilter, setVibeFilter] = useState("All Vibes");
@@ -41,38 +41,65 @@ export default function DiscoverView({ currentGroupId }: DiscoverViewProps) {
     return true;
   });
 
-  const handleConnect = async (matchId: string) => {
-    console.log("📬 handleConnect called with matchId:", matchId);
+  const handleConnect = async (targetGroupId: string) => {
     try {
-      if (!currentGroupId) {
-        alert("Current group ID not set.");
-        return;
-      }
+      // 1) Create a match (pending is fine; we’ll confirm both sides next)
+      const createRes = await fetch(`/api/matches`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          group1Id: currentGroupId,
+          group2Id: targetGroupId,
+          compatibilityScore: 85,
+          status: "pending",
+        }),
+      });
 
-      const res = await fetch(`/api/matches/${matchId}/confirm`, {
+      if (!createRes.ok) {
+        const t = await createRes.text();
+        throw new Error(`Create match failed: ${t}`);
+      }
+      const createdMatch = await createRes.json(); // { id, ... }
+
+      // 2) Confirm both sides to trigger chat creation on the server
+      await fetch(`/api/matches/${createdMatch.id}/confirm`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ groupId: currentGroupId }),
       });
 
-      console.log("✅ Match confirmation response:", res.status);
-      if (!res.ok) throw new Error("Match confirm failed");
+      await fetch(`/api/matches/${createdMatch.id}/confirm`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ groupId: targetGroupId }),
+      });
 
+      // 3) Load chats and jump to the one for this match
       const chatRes = await fetch(`/api/chats/${currentGroupId}`);
       const chats = await chatRes.json();
-      console.log("💬 Fetched chats:", chats);
+      const chat = chats.find((c: any) => c?.match?.id === createdMatch.id);
 
-      const chat = chats.find((c: any) => c.match?.id === matchId);
       if (chat) {
-        const event = new CustomEvent("switchToChat", {
-          detail: chat.id,
-        });
-        window.dispatchEvent(event);
+        window.dispatchEvent(
+          new CustomEvent("switchToChat", { detail: chat.id }),
+        );
       } else {
-        alert("Chat was not created yet.");
+        // tiny retry; sometimes the server is a tick behind
+        setTimeout(async () => {
+          const r = await fetch(`/api/chats/${currentGroupId}`);
+          const cs = await r.json();
+          const ch = cs.find((c: any) => c?.match?.id === createdMatch.id);
+          if (ch) {
+            window.dispatchEvent(
+              new CustomEvent("switchToChat", { detail: ch.id }),
+            );
+          } else {
+            alert("Chat wasn’t ready yet. Try opening the Chats tab manually.");
+          }
+        }, 300);
       }
     } catch (err) {
-      console.error("❌ handleConnect error:", err);
+      console.error("❌ connect error:", err);
       alert("Something went wrong during connection.");
     }
   };
@@ -174,6 +201,7 @@ export default function DiscoverView({ currentGroupId }: DiscoverViewProps) {
               <GroupCard
                 key={group.id}
                 group={group}
+                currentGroupId={currentGroupId} // ← add this
                 onConnect={handleConnect}
               />
             ))}

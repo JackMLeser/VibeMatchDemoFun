@@ -59,6 +59,9 @@ export const messages = pgTable("messages", {
     venueRating?: number;
     venueDistance?: number;
     venueType?: string;
+    group1Confirmed?: boolean;
+    group2Confirmed?: boolean;
+    confirmedBy?: string[];
   }>(),
   createdAt: timestamp("created_at").defaultNow(),
 });

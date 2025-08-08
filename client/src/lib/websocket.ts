@@ -5,7 +5,7 @@ interface WebSocketMessage {
   [key: string]: any;
 }
 
-export function useWebSocket(chatRoomId: string | null) {
+export function useWebSocket(chatRoomId: string | null, onMessage?: (payload: any) => void) {
   const [isConnected, setIsConnected] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
 
@@ -47,8 +47,7 @@ export function useWebSocket(chatRoomId: string | null) {
     ws.onmessage = (event) => {
       try {
         const message = JSON.parse(event.data);
-        // Handle incoming messages here
-        console.log("Received message:", message);
+        if (onMessage) onMessage(message);
       } catch (error) {
         console.error("Error parsing WebSocket message:", error);
       }

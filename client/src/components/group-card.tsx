@@ -51,6 +51,26 @@ export default function GroupCard({
 
   const connectMutation = useMutation({
     mutationFn: async () => {
+      // prevent duplicate connection attempts by checking cache for an existing chat with this group
+      const existingChats: any[] =
+        (queryClient.getQueryData(["/api/chats", currentGroupId]) as any[]) || [];
+      const hasChatWithTarget = existingChats.some(
+        (c) => c?.otherGroup?.id === group.id || c?.otherGroup?.name === group.name,
+      );
+      if (hasChatWithTarget) {
+        toast({
+          title: "Already Connected",
+          description: `You already have a chat with ${group.name}. Opening it…`,
+        });
+        const existing = existingChats.find(
+          (c) => c?.otherGroup?.id === group.id || c?.otherGroup?.name === group.name,
+        );
+        if (existing?.id) {
+          window.dispatchEvent(new CustomEvent("switchToChat", { detail: existing.id }));
+          window.dispatchEvent(new Event("refreshChats"));
+        }
+        return Promise.reject(new Error("duplicate_match"));
+      }
       return await apiRequest("POST", "/api/matches", {
         group1Id: currentGroupId,
         group2Id: group.id,
@@ -58,15 +78,71 @@ export default function GroupCard({
         status: "pending",
       });
     },
-    onSuccess: () => {
-      toast({
-        title: "Connection Sent!",
-        description: `Your connection request has been sent to ${group.name}.`,
-      });
-      queryClient.invalidateQueries(["matches"]);
+    onSuccess: async (createdMatch: any) => {
+      try {
+        // Demo: auto-confirm both sides to unlock chat immediately
+        await apiRequest("PATCH", `/api/matches/${createdMatch.id}/confirm`, {
+          groupId: currentGroupId,
+        });
+        await apiRequest("PATCH", `/api/matches/${createdMatch.id}/confirm`, {
+          groupId: group.id,
+        });
+
+        // Load chats for current group and switch to the new chat
+        const chats = await apiRequest(
+          "GET",
+          `/api/chats/${currentGroupId}`,
+        );
+        const chat = chats.find((c: any) => c?.match?.id === createdMatch.id);
+
+        if (chat) {
+          window.dispatchEvent(
+            new CustomEvent("switchToChat", { detail: chat.id }),
+          );
+          window.dispatchEvent(new Event("refreshChats"));
+          // optimistic: also push a minimal entry to the cache so list shows instantly
+          queryClient.setQueryData(["/api/chats", currentGroupId], (prev: any) => {
+            const list = Array.isArray(prev) ? prev : [];
+            if (list.some((c: any) => c.id === chat.id)) return list;
+            return [
+              {
+                id: chat.id,
+                otherGroup: chat.otherGroup ?? { id: group.id, name: group.name, imageUrl: group.imageUrl },
+                lastMessage: null,
+                unreadCount: 0,
+                match: chat.match,
+              },
+              ...list,
+            ];
+          });
+          // Select it immediately in case not selected
+          window.dispatchEvent(new CustomEvent("switchToChat", { detail: chat.id }));
+          toast({
+            title: "Chat Ready",
+            description: `You can now chat with ${group.name}.`,
+          });
+        } else {
+          toast({
+            title: "Chat Pending",
+            description: "Chat is being prepared. Open Chats tab if not auto-opened.",
+          });
+        }
+      } catch (error: any) {
+        console.error("❌ Auto-confirm failed:", error);
+        toast({
+          title: "Match Failed",
+          description: error?.message || "Could not confirm match.",
+          variant: "destructive",
+        });
+      } finally {
+        queryClient.invalidateQueries({ queryKey: ["/api/matches"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/chats"] });
+        window.dispatchEvent(new Event("refreshChats"));
+      }
     },
     onError: (error: any) => {
       console.error("❌ Match creation failed:", error);
+      if (error?.message === "duplicate_match") return;
       toast({
         title: "Match Failed",
         description: error?.message || "Could not connect groups.",
@@ -166,20 +242,20 @@ export default function GroupCard({
         <div className="flex space-x-3">
           <button
             onClick={() => {
-              console.log("🔁 Connect clicked!");
-              console.log("📦 currentGroupId:", currentGroupId); // NEW
-
               if (!currentGroupId) {
                 toast({
                   title: "Error",
                   description: "Current group ID not set.",
                   variant: "destructive",
                 });
-                console.warn("⚠️ currentGroupId is undefined");
                 return;
               }
 
-              connectMutation.mutate();
+              if (onConnect) {
+                onConnect(group.id);
+              } else {
+                connectMutation.mutate();
+              }
             }}
             className="flex-1 bg-primary text-white py-2 px-4 rounded-lg font-medium hover:bg-primary/90 transition-colors"
           >

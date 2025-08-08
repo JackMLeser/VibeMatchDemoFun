@@ -18,10 +18,14 @@ export interface IStorage {
   getChatRoom(id: string): Promise<ChatRoom | undefined>;
   getChatRoomByMatchId(matchId: string): Promise<ChatRoom | undefined>;
   createChatRoom(matchId: string): Promise<ChatRoom>;
+  deactivateChatRoom(chatRoomId: string): Promise<ChatRoom | undefined>;
   
   // Messages
   getMessagesForChatRoom(chatRoomId: string): Promise<Message[]>;
+  getMessage(id: string): Promise<Message | undefined>;
   createMessage(message: InsertMessage): Promise<Message>;
+  updateMessage(id: string, updates: Partial<Message>): Promise<Message | undefined>;
+  deleteMessagesForChatRoom(chatRoomId: string): Promise<void>;
   
   // Venues
   getAllVenues(): Promise<Venue[]>;
@@ -142,54 +146,46 @@ export class MemStorage implements IStorage {
       {
         id: randomUUID(),
         name: "Le Bain",
-        location: "Meatpacking District",
+        address: "Meatpacking District",
         categories: ["Rooftop Bar", "Club", "Cocktails"],
         rating: 45,
-        priceLevel: "$$$",
         imageUrl: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
         description: "Penthouse club with hot tub, rooftop terrace and Hudson River views",
-        vibe: "Social",
+        vibes: ["Social"],
         distance: 0.8,
-        createdAt: new Date(),
       },
       {
         id: randomUUID(),
         name: "Bar Snack",
-        location: "East Village",
+        address: "East Village",
         categories: ["Bar", "Hot Dogs", "Cocktails"],
         rating: 48,
-        priceLevel: "$$",
         imageUrl: "https://images.unsplash.com/photo-1566417713940-fe7c737a3579?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
         description: "Trendy new spot with creative frozen cocktails and gourmet hot dogs",
-        vibe: "Chill",
+        vibes: ["Chill"],
         distance: 0.4,
-        createdAt: new Date(),
       },
       {
         id: randomUUID(),
         name: "Superbueno",
-        location: "Lower East Side",
+        address: "Lower East Side",
         categories: ["Bar", "Mexican", "Award-winning"],
         rating: 49,
-        priceLevel: "$$$",
         imageUrl: "https://images.unsplash.com/photo-1551024601-bec78aea704b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
         description: "World's 50 Best Bar #2 in North America - Mexican-American cocktails",
-        vibe: "Energetic",
+        vibes: ["Energetic"],
         distance: 0.6,
-        createdAt: new Date(),
       },
       {
         id: randomUUID(),
         name: "House of Yes",
-        location: "Williamsburg, Brooklyn",
+        address: "Williamsburg, Brooklyn",
         categories: ["Performance", "Dance", "Themed Parties"],
         rating: 47,
-        priceLevel: "$$",
         imageUrl: "https://images.unsplash.com/photo-1518834107812-67b0b7c58434?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
         description: "Eclectic performances and themed dance parties in unique setting",
-        vibe: "Creative",
+        vibes: ["Creative"],
         distance: 1.9,
-        createdAt: new Date(),
       }
     ];
 
@@ -270,19 +266,40 @@ export class MemStorage implements IStorage {
   }
 
   async getChatRoomByMatchId(matchId: string): Promise<ChatRoom | undefined> {
-    return Array.from(this.chatRooms.values()).find(room => room.matchId === matchId);
+    // Prefer returning an active chat room; if none active, return undefined
+    const rooms = Array.from(this.chatRooms.values()).filter((room) => room.matchId === matchId);
+    const active = rooms.find((room) => room.isActive);
+    return active ?? undefined;
   }
 
   async createChatRoom(matchId: string): Promise<ChatRoom> {
+    // Idempotent: return existing room for this match if present
+    const existing = Array.from(this.chatRooms.values()).find(
+      (room) => room.matchId === matchId,
+    );
+    if (existing) return existing;
     const id = randomUUID();
     const chatRoom: ChatRoom = {
       id,
       matchId,
       isActive: true,
-      createdAt: new Date()
+      createdAt: new Date(),
     };
     this.chatRooms.set(id, chatRoom);
     return chatRoom;
+  }
+
+  async deactivateChatRoom(chatRoomId: string): Promise<ChatRoom | undefined> {
+    const room = this.chatRooms.get(chatRoomId);
+    if (!room) return undefined;
+    // Deactivate this room and any siblings that share the same matchId (safety for legacy duplicates)
+    const targetMatchId = room.matchId;
+    for (const [id, r] of Array.from(this.chatRooms.entries())) {
+      if (r.matchId === targetMatchId && r.isActive) {
+        this.chatRooms.set(id, { ...r, isActive: false } as ChatRoom);
+      }
+    }
+    return this.chatRooms.get(chatRoomId);
   }
 
   // Messages
@@ -290,6 +307,10 @@ export class MemStorage implements IStorage {
     return Array.from(this.messages.values())
       .filter(message => message.chatRoomId === chatRoomId)
       .sort((a, b) => a.createdAt!.getTime() - b.createdAt!.getTime());
+  }
+
+  async getMessage(id: string): Promise<Message | undefined> {
+    return this.messages.get(id);
   }
 
   async createMessage(insertMessage: InsertMessage): Promise<Message> {
@@ -306,11 +327,30 @@ export class MemStorage implements IStorage {
         venueImage: insertMessage.metadata.venueImage as string,
         venueRating: insertMessage.metadata.venueRating as number,
         venueDistance: insertMessage.metadata.venueDistance as number,
-        venueType: insertMessage.metadata.venueType as string
+        venueType: insertMessage.metadata.venueType as string,
+        group1Confirmed: insertMessage.metadata.group1Confirmed as boolean,
+        group2Confirmed: insertMessage.metadata.group2Confirmed as boolean,
+        confirmedBy: insertMessage.metadata.confirmedBy as string[]
       } : null
     };
     this.messages.set(id, message);
     return message;
+  }
+
+  async updateMessage(id: string, updates: Partial<Message>): Promise<Message | undefined> {
+    const message = this.messages.get(id);
+    if (!message) return undefined;
+    const updatedMessage = { ...message, ...updates };
+    this.messages.set(id, updatedMessage);
+    return updatedMessage;
+  }
+
+  async deleteMessagesForChatRoom(chatRoomId: string): Promise<void> {
+    for (const [id, message] of Array.from(this.messages.entries())) {
+      if (message.chatRoomId === chatRoomId) {
+        this.messages.delete(id);
+      }
+    }
   }
 
   // Venues
@@ -319,9 +359,12 @@ export class MemStorage implements IStorage {
   }
 
   async getVenuesByVibes(vibes: string[]): Promise<Venue[]> {
-    return Array.from(this.venues.values()).filter(venue =>
-      venue.vibes.some(vibe => vibes.includes(vibe))
+    const pool: Venue[] = Array.from(this.venues.values()).filter((venue) =>
+      venue.vibes.some((vibe) => vibes.includes(vibe)),
     );
+    // Cycle the list to vary results over time
+    const offset = Math.floor(Date.now() / 10000) % Math.max(pool.length, 1);
+    return pool.length <= 1 ? pool : [...pool.slice(offset), ...pool.slice(0, offset)];
   }
 
   async createVenue(insertVenue: InsertVenue): Promise<Venue> {

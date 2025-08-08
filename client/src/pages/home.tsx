@@ -1,11 +1,16 @@
+import React, { useState, useEffect } from "react";
+import Navigation from "@/components/navigation";
+import DiscoverView from "@/components/discover-view";
+import MatchesView from "@/components/matches-view";
+import ChatsView from "@/components/chats-view";
+import ProfileView from "@/components/profile-view";
+
+export type ViewType = "discover" | "matches" | "chats" | "profile";
+
 export default function Home() {
   const [currentView, setCurrentView] = useState<ViewType>("discover");
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
-
-  const mockCurrentGroupId = "06cf01ba-7616-4f1e-b2de-2a0ad579e1b9";
-
-  // ✅ Mock current group ID for now (replace later with actual logic)
-  const mockCurrentGroupId = "group-123";
+  const currentGroupId = "06cf01ba-7616-4f1e-b2de-2a0ad579e1b9";
 
   // Listen for chat switching events
   useEffect(() => {
@@ -32,11 +37,11 @@ export default function Home() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Pass currentGroupId to DiscoverView */}
         {currentView === "discover" && (
-          <DiscoverView currentGroupId={mockCurrentGroupId} />
+          <DiscoverView currentGroupId={currentGroupId} />
         )}
         {currentView === "matches" && <MatchesView />}
         {currentView === "chats" && (
-          <ChatsView selectedChatId={selectedChatId} />
+          <ChatsView currentGroupId={currentGroupId} selectedChatId={selectedChatId} />
         )}
         {currentView === "profile" && <ProfileView />}
       </main>

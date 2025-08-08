@@ -8,12 +8,21 @@ export default function MatchesView() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const currentGroupId = "cf4d8cb8-eb6b-4e0a-b699-e4ac312f7601";
+  const currentGroupId = "06cf01ba-7616-4f1e-b2de-2a0ad579e1b9";
 
   const { data: matches = [], isLoading } = useQuery({
     queryKey: ["/api/matches", currentGroupId],
     queryFn: () =>
       fetch(`/api/matches/${currentGroupId}`).then((res) => res.json()),
+  });
+
+  // De-duplicate matches in UI by pair key
+  const seen = new Set<string>();
+  const uniqueMatches = matches.filter((m: any) => {
+    const key = [m.group1Id, m.group2Id].sort().join("-");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
   });
 
   const confirmMatchMutation = useMutation({
@@ -42,7 +51,7 @@ export default function MatchesView() {
     },
   });
 
-  const filteredMatches = matches.filter((match: any) => {
+  const filteredMatches = uniqueMatches.filter((match: any) => {
     if (filter === "Pending") return match.status === "pending";
     if (filter === "Confirmed") return match.status === "confirmed";
     if (filter === "High Compatibility") return match.compatibilityScore >= 80;
